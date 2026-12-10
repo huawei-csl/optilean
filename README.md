@@ -1,0 +1,44 @@
+<p align="center">
+  <img src="assets/optilean_logo.png" alt="OptiLean. Smaller by design. Correct by proof." width="640">
+</p>
+
+<h2 align="center">Coming Soon…</h2>
+
+This repository will host the code of the paper
+
+> **OptiLean: Trusted and Scalable Agentic Hardware Optimization under Formal Specifications**<br>
+> Felix Arnold, Giulio Girelli, Ryan Amaudruz, Renzo Andri, Lukas Cavigelli<br>
+> Huawei Switzerland
+
+The code is being prepared for release. Watch the repository to be notified when it arrives.
+
+## What OptiLean is
+
+LLM agents can optimize digital hardware rapidly, but their designs may exploit gaps in validation and violate
+specifications. OptiLean is an optimization loop with a trusted verification gate: an agent proposes an implementation
+and a [Lean](https://lean-lang.org) proof, the gate translates the design to Lean, checks the proof against a fixed
+specification, and admits only verified candidates.
+
+To scale verification, OptiLean extends a Python-based RTL language with functional combinators for structured proofs
+and introduces hierarchical contract composition. In a compute-array case study, area and completion time improve
+while functionality and a bound on the worst-case completion time are formally verified.
+
+## How to cite
+
+```bibtex
+@misc{arnold2026optilean,
+  title  = {{OptiLean}: Trusted and Scalable Agentic Hardware Optimization under Formal Specifications},
+  author = {Arnold, Felix and Girelli, Giulio and Amaudruz, Ryan and Andri, Renzo and Cavigelli, Lukas},
+  year   = {2026},
+  note   = {Preprint}
+}
+```
+
+The arXiv identifier will be added here once the preprint is online.
+
+## Related projects
+
+- [Spire HDL](https://github.com/huawei-csl/spire-hdl), the Python hardware description language OptiLean builds on.
+- [RTLScout](https://arxiv.org/abs/2606.06530), joint agentic code and synthesis optimization for digital circuits.
+- [Beyond Equivalence](https://arxiv.org/abs/2612.01783), task-level verification for architectural optimizations
+  by LLM agents.

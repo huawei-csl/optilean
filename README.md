@@ -4,7 +4,8 @@
 
 This repository will host the code of the paper
 
-> **OptiLean: Trusted and Scalable Agentic Hardware Optimization under Formal Specifications**<br>
+> **[OptiLean: Trusted and Scalable Agentic Hardware Optimization under Formal
+> Specifications](https://arxiv.org/abs/2612.16515)**<br>
 > Felix Arnold, Giulio Girelli, Ryan Amaudruz, Renzo Andri, Lukas Cavigelli<br>
 > Huawei Switzerland
 
@@ -34,14 +35,15 @@ while functionality and a bound on the worst-case completion time are formally v
 
 ```bibtex
 @misc{arnold2026optilean,
-  title  = {{OptiLean}: Trusted and Scalable Agentic Hardware Optimization under Formal Specifications},
-  author = {Arnold, Felix and Girelli, Giulio and Amaudruz, Ryan and Andri, Renzo and Cavigelli, Lukas},
-  year   = {2026},
-  note   = {Preprint}
+  title         = {{OptiLean}: Trusted and Scalable Agentic Hardware Optimization under Formal Specifications},
+  author        = {Arnold, Felix and Girelli, Giulio and Amaudruz, Ryan and Andri, Renzo and Cavigelli, Lukas},
+  year          = {2026},
+  eprint        = {2612.16515},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AR},
+  url           = {https://arxiv.org/abs/2612.16515}
 }
 ```
-
-The arXiv identifier will be added here once the preprint is online.
 
 ## Related projects
 

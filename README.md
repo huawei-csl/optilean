@@ -2,15 +2,11 @@
   <img src="assets/optilean_logo.png" alt="OptiLean. Smaller by design. Correct by proof." width="640">
 </p>
 
-<h2 align="center">Coming Soon…</h2>
-
 This repository will host the code of the paper
 
 > **OptiLean: Trusted and Scalable Agentic Hardware Optimization under Formal Specifications**<br>
 > Felix Arnold, Giulio Girelli, Ryan Amaudruz, Renzo Andri, Lukas Cavigelli<br>
 > Huawei Switzerland
-
-The code is being prepared for release. Watch the repository to be notified when it arrives.
 
 ## Try it in the browser
 
@@ -18,6 +14,10 @@ The [OptiLean Array Simulator](https://huawei-csl.github.io/optilean/) runs core
 compute-array case study in a 4 × 4 array. Pick a core and a router, run the array, and compare the completion times
 with the bounds that the Lean proofs give. The page is a single file that is generated from the designs' netlists and
 runs entirely in the browser.
+
+## Coming Soon…
+
+The code is being prepared for release. Watch the repository to be notified when it arrives.
 
 ## What OptiLean is
 

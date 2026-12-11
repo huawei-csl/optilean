@@ -12,6 +12,13 @@ This repository will host the code of the paper
 
 The code is being prepared for release. Watch the repository to be notified when it arrives.
 
+## Try it in the browser
+
+The [OptiLean Array Simulator](https://huawei-csl.github.io/optilean/) runs cores and routers of the paper's
+compute-array case study in a 4 × 4 array. Pick a core and a router, run the array, and compare the completion times
+with the bounds that the Lean proofs give. The page is a single file that is generated from the designs' netlists and
+runs entirely in the browser.
+
 ## What OptiLean is
 
 LLM agents can optimize digital hardware rapidly, but their designs may exploit gaps in validation and violate

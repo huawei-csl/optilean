@@ -1,0 +1,19 @@
+{
+  "created": 1794708374,
+  "python_source": {
+    "entry": "design.py",
+    "kind": "elaborated",
+    "local_modules": [
+      "rt_common.py",
+      "rt_gen.py"
+    ]
+  },
+  "schema": 1,
+  "source": "agent:rtl-slot",
+  "struct_hash": "cea241d59d28ffbda9f5b4b29ae7f3ca2dab5e1e7bbfbf47eab197dba902a3bf",
+  "verification": {
+    "budget_s": 600.0,
+    "method": "testbench",
+    "verdict": "PASS"
+  }
+}

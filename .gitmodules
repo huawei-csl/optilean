@@ -1,0 +1,3 @@
+[submodule "deps/rtlscout"]
+	path = deps/rtlscout
+	url = ../rtlscout.git

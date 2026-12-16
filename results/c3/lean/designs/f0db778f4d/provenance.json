@@ -1,0 +1,24 @@
+{
+  "created": 1794700696,
+  "design_key": "f0db778f4d2a1b7e22921ca663428d55578c6a45c395863d0a98fadfa9aa7905",
+  "python_source": {
+    "entry": "design.py",
+    "kind": "copied"
+  },
+  "schema": 1,
+  "source": "original",
+  "struct_hash": "8e80cb3e85f3d529ffbf245a031e1d53ad57c266dc856e7f981401dfe6bdbfc1",
+  "verification": {
+    "budget_s": 1200.0,
+    "declared": {
+      "WORST_CYCLES": 14
+    },
+    "depends_on": [
+      "GoldenCircuitProof"
+    ],
+    "method": "lean",
+    "proof": "slot lean/GoldenCircuitProof.lean (checked at freeze)",
+    "statement": "Spec.Correct 14 GoldenCircuit.machine",
+    "verdict": "PASS"
+  }
+}

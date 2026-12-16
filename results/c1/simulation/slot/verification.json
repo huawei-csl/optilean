@@ -1,0 +1,45 @@
+{
+  "author": "human",
+  "frozen": 1794658648,
+  "keep_registers": false,
+  "method": "testbench",
+  "objective": "warp",
+  "python_checks": [],
+  "rtlscout_metric": {
+    "name": "area",
+    "target_delay": 500,
+    "technology": "asap7"
+  },
+  "schema": 1,
+  "sim_budget_s": 600.0,
+  "source": {
+    "files_sha": {
+      "description.md": "da6f75709139d83d77324f28df02bb750261f12c92c2610ab37f3155582bf729",
+      "tb.sv": "8b6f4bfc49845238a7360e2c87962ab6bb67bf61c037d31123c11a07fdd98d07",
+      "vectors.dat": "f8572fb1c8e92251b5ace6b5349d8bcaa9203f980b4da776907f9721c901cba8"
+    },
+    "folder": "contracts/c1_core",
+    "metadata_sha": "7597bcfa76fc6d043b0173534c98dd7769952770a3c7e02eb0846fd96990bcde"
+  },
+  "testbench_checks": [
+    {
+      "args": [
+        "-GENV=2"
+      ],
+      "name": "adversary"
+    },
+    {
+      "args": [
+        "-GENV=3"
+      ],
+      "name": "slowest"
+    },
+    {
+      "args": [
+        "-GENV=4",
+        "-GNSEEDS=2048"
+      ],
+      "name": "phases"
+    }
+  ]
+}

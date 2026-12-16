@@ -1,0 +1,15 @@
+{
+  "created": 1794658648,
+  "python_source": {
+    "entry": "design.py",
+    "kind": "copied"
+  },
+  "schema": 1,
+  "source": "original",
+  "struct_hash": "3c1a6b9dff3b76d03de0d75380579f690a8db58f7a00be13b4b0ad824f524524",
+  "verification": {
+    "budget_s": 600.0,
+    "method": "testbench",
+    "verdict": "PASS"
+  }
+}

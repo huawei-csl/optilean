@@ -1,0 +1,371 @@
+// OptiLean C1 and C2 witness replay. The testbench drives traffic patterns and injects
+// register upsets in the archived core. The replay command fills in the register map.
+//
+// An upset inverts one register bit at the start of a cycle (after the clock edge, before the cycle's inputs are
+// driven), through a hierarchical reference into the unmodified design.v. Bit indices follow the Lean bridge's
+// `flipBit` (the order of pysim.py's state_bits). A run ends at the first cycle with done or err high (err wins).
+// A run with a flip is counted as detected (err), masked (done, Y correct), corrupt (done, Y wrong) or hang (no end
+// within BOUND + SLACK cycles); and, on top, late (it ended, but after more than BOUND cycles) and overdrawn (more
+// than CREDIT requests outstanding on a read channel at the end of a cycle before the one in which the run ended).
+// Corrupt, hang, late and overdrawn break the contract.
+//
+// Environment 5 is scripted by a delay vector of 3·VL bytes (file +VEC=, $readmemh, one byte per line): VL delays of
+// the X responses (1..20: the k-th response comes that many cycles after the later of its request and the response
+// before it), VL of the W responses, VL holds of the writes (0..19: wr_ready stays low that many cycles on the k-th
+// offered write); a run with more than VL responses or writes on a channel starts the channel's list again. All
+// 20 / 20 / 19 is environment 3. Every vector is a BoundedFair 20 environment.
+//
+// Plusargs: +ENV=0..5 (default 3)  +K0= +K1= environment seed indices [K0, K1)  +C0= +C1= test cases [C0, C1)
+//   +VEC=<file> +V0= +V1= delay vectors [V0, V1) of the file (ENV 5)   +BOUND= the design's recorded bound
+//   +MODE=0 fault-free runs only   +MODE=1 exhaustive: every cycle from 1 to the end cycle × every register bit, of
+//   the flip cycles those with cycle % NPARTS == PART   +MODE=2 FLIPS sampled flips per run (stream seed +FSEED=)
+//   +MODE=3 one flip +AT= +IDX=, printed as TB_FLIP      +MAXPRINT= violations printed (default 200)
+//   +SHOW=1 every flip as TB_FLIP   +SHOW=2 no TB_CASE lines, only fault-free runs above BOUND (TB_LONG)
+//   +UNFAIR=1 (ENV 5) the vector's bytes may leave BoundedFair 20 (delays and holds up to 255): the clauses stated
+//   for every environment. Fault-free the run may then end with err; a flip run is neither late nor a hang there.
+//   +POST=n fault-free runs go on n cycles after done: the credit limit is stated for all time.
+`timescale 1ns/1ps
+module tb #(
+  parameter int T = 8, parameter int D = 8, parameter int DP = 8, parameter int N = 4,
+  parameter int W = 4, parameter int NCASES = 6, parameter int unsigned SEED = 1,
+  parameter int CREDIT = 2, parameter int SLACK = 3000, parameter int VL = 16, parameter int NVMAX = 65536
+);
+  localparam int WACC = 2 * W + $clog2(D);
+  localparam int NX = T * D, NWE = D * DP, NY = T * DP;
+  localparam int AX = $clog2(NX / N), AW = $clog2(NWE / N), AY = $clog2(NY / N);
+  localparam int STRIDE = NX + NWE + NY;
+  localparam int DW = N * W, YW = N * WACC;
+  localparam int GW = ((DW + 31) / 32) * 32;
+  localparam int QD = 4096;
+  localparam int D_BOUND = 20, OFF_CAP = 19;
+  localparam int NBITS = @NBITS@;                       // register bits of this design
+
+  logic clk = 1'b0, rst = 1'b1;
+  always #5 clk = ~clk;
+
+  logic rda_req, rdw_req, wr_valid, done, err;
+  logic [AX-1:0] rda_addr;
+  logic [AW-1:0] rdw_addr;
+  logic [AY-1:0] wr_addr;
+  logic [YW-1:0] wr_data;
+  logic rda_valid = 1'b0, rdw_valid = 1'b0, wr_ready = 1'b1;
+  logic [DW-1:0] rda_data = '0, rdw_data = '0;
+
+  accel_core dut (.clk(clk), .rst(rst),
+    .rda_req(rda_req), .rda_addr(rda_addr), .rda_valid(rda_valid), .rda_data(rda_data),
+    .rdw_req(rdw_req), .rdw_addr(rdw_addr), .rdw_valid(rdw_valid), .rdw_data(rdw_data),
+    .wr_valid(wr_valid), .wr_addr(wr_addr), .wr_data(wr_data), .wr_ready(wr_ready), .done(done), .err(err));
+
+  // ---- the upset: invert register bit `idx` (generated, one line per register bit) ----
+  task automatic flip_bit(input int idx);
+    case (idx)
+@FLIP_CASES@
+      default: begin $display("TB_ERROR flip index %0d out of range", idx); $fatal(1, "FAIL"); end
+    endcase
+  endtask
+
+  logic [WACC-1:0] data_all [0:NCASES*STRIDE-1];
+  logic [YW-1:0] ymem [0:NY/N-1];
+  logic written [0:NY/N-1];
+  logic [7:0] vecs [0:NVMAX*3*VL-1];                     // ENV 5: the delay vectors
+
+  // ---- xorshift32, the same streams as env.py; fs: where the sampled upsets strike ----
+  int unsigned rs, ps, fs;
+  function automatic int unsigned rnd();
+    rs = rs ^ (rs << 13);
+    rs = rs ^ (rs >> 17);
+    rs = rs ^ (rs << 5);
+    return rs;
+  endfunction
+  function automatic int unsigned prnd();
+    ps = ps ^ (ps << 13);
+    ps = ps ^ (ps >> 17);
+    ps = ps ^ (ps << 5);
+    return ps;
+  endfunction
+  function automatic int unsigned frnd();
+    fs = fs ^ (fs << 13);
+    fs = fs ^ (fs >> 17);
+    fs = fs ^ (fs << 5);
+    return fs;
+  endfunction
+  function automatic logic [DW-1:0] garbage();
+    logic [GW-1:0] g = '0;
+    for (int k = 0; k < GW / 32; k++) g[32*k +: 32] = rnd();
+    return g[DW-1:0];
+  endfunction
+  int env = 3, unfair = 0, post = 0;
+  // one request's latency: cache hit 0..2 or miss 4..13, plus Binomial(6, 1/2) queueing behind the other cores
+  function automatic int read_latency();
+    int unsigned u, v;
+    int cache;
+    u = rnd(); v = rnd();
+    cache = (u % 4 < 3) ? int'((u >> 8) % 3) : 4 + int'((u >> 8) % 10);
+    return (env == 0 || env >= 3) ? 1 : (env == 2) ? D_BOUND : 1 + cache + $countones(v & 32'd63);
+  endfunction
+  int ph_fast [0:2], ph_left [0:2], ph_k [0:2][0:1];   // ENV 4, as tb.sv
+
+  // ---- memory words (tile rows, element 0 in the low bits) ----
+  int base;
+  function automatic logic [DW-1:0] x_word(int addr);
+    logic [DW-1:0] v = '0;
+    int row = addr / (D / N), chunk = addr % (D / N);
+    for (int k = 0; k < N; k++) v[W*k +: W] = data_all[base + row * D + chunk * N + k][W-1:0];
+    return v;
+  endfunction
+  function automatic logic [DW-1:0] w_word(int addr);
+    logic [DW-1:0] v = '0;
+    int row = addr / (DP / N), chunk = addr % (DP / N);
+    for (int k = 0; k < N; k++) v[W*k +: W] = data_all[base + NX + row * DP + chunk * N + k][W-1:0];
+    return v;
+  endfunction
+  function automatic logic [YW-1:0] y_word(int addr);
+    logic [YW-1:0] v = '0;
+    int row = addr / (DP / N), chunk = addr % (DP / N);
+    for (int k = 0; k < N; k++) v[WACC*k +: WACC] = data_all[base + NX + NWE + row * DP + chunk * N + k];
+    return v;
+  endfunction
+
+  // ---- in-order response queues: arrival cycle (ENV 3 to 5: the cycle of the request) and address ----
+  int qa_t [0:QD-1], qa_a [0:QD-1], qw_t [0:QD-1], qw_a [0:QD-1];
+  int qa_h, qa_n, qw_h, qw_n, last_a, last_w;
+
+  int lat_max = 0, gap_max = 0, off_max = 0;           // over all runs: the environment stays BoundedFair
+  int r_cycles, r_stopped, r_errors, r_over, r_outmax; // of the last run; stopped: 1 done, 2 err, 3 hang
+  int r_na, r_nw, r_nc;                                // of the last run: X requests, W requests, writes
+  logic r_yok;
+
+  // One run. fat = 0: fault-free, as tb.sv. fat > 0: register bit fidx is inverted at the start of cycle fat.
+  // vb: the first byte of the delay vector (ENV 5). A run that has not ended after `limit` cycles is a hang.
+  task automatic run_case(input int k, input int c, input int vb, input int fat, input int fidx, input int limit);
+    int t, lat, ready, off_run, gap_a, gap_w, na, nw, nc, need_a, need_w, hold, t_done;
+    logic [DW-1:0] ga, gw;
+    logic va, vw;
+    int unsigned u;
+    base = c * STRIDE;
+    rs = SEED + 32'd7919 * c + 32'd104729 * k;
+    ps = rs ^ 32'h5851F42D;
+    if (rs == 0) rs = 32'h9E3779B9;
+    if (ps == 0) ps = 32'h9E3779B9;
+    for (int ch = 0; ch < 3; ch++) begin
+      u = prnd();
+      ph_fast[ch] = int'(u & 32'd1); ph_k[ch][0] = int'((u >> 4) % 8); ph_k[ch][1] = int'((u >> 8) % 8);
+      ph_left[ch] = 0;
+    end
+    gap_a = 0; gap_w = 0; na = 0; nw = 0; nc = 0;
+    qa_h = 0; qa_n = 0; qw_h = 0; qw_n = 0; last_a = 0; last_w = 0;
+    for (int a = 0; a < NY / N; a++) written[a] = 1'b0;
+    ready = 1; off_run = 0;
+    r_stopped = 0; r_errors = 0; r_over = 0; r_outmax = 0; r_na = 0; r_nw = 0; t_done = 0; r_yok = 1'b0;
+    ga = garbage(); gw = garbage();
+    rst = 1'b1;
+    repeat (3) @(posedge clk);
+    #1 rst = 1'b0;
+    t = 1;
+    forever begin
+      if (fat == t) flip_bit(fidx);                    // the upset, before the inputs of cycle t
+      // inputs of cycle t
+      if (env == 4)
+        for (int ch = 0; ch < 3; ch++) begin
+          if (ph_left[ch] == 0) begin
+            u = prnd(); ph_fast[ch] = 1 - ph_fast[ch];
+            ph_left[ch] = 1 + int'((u >> 8) % (32'd4 << ph_k[ch][ph_fast[ch]]));
+          end
+          ph_left[ch]--;
+        end
+      if (env < 3) begin                               // a latency per request: the response is due in cycle t
+        va = (qa_n > 0) && (qa_t[qa_h] == t);
+        vw = (qw_n > 0) && (qw_t[qw_h] == t);
+      end else begin                                   // served in a fast phase, or when its delay is over
+        need_a = (env == 5) ? int'(vecs[vb + (na % VL)]) - 1 : OFF_CAP;
+        need_w = (env == 5) ? int'(vecs[vb + VL + (nw % VL)]) - 1 : OFF_CAP;
+        va = (qa_n > 0) && ((env == 4 && ph_fast[0] != 0) || gap_a >= need_a);
+        vw = (qw_n > 0) && ((env == 4 && ph_fast[1] != 0) || gap_w >= need_w);
+      end
+      gap_a = (qa_n > 0 && !va) ? gap_a + 1 : 0;       // cycles in a row with a request outstanding and no response
+      gap_w = (qw_n > 0 && !vw) ? gap_w + 1 : 0;
+      if (gap_a > gap_max) gap_max = gap_a;
+      if (gap_w > gap_max) gap_max = gap_w;
+      rda_valid = va; rda_data = va ? x_word(qa_a[qa_h]) : ga;
+      rdw_valid = vw; rdw_data = vw ? w_word(qw_a[qw_h]) : gw;
+      wr_ready = ready[0];
+      if (env >= 2) begin
+        if (env == 4 && ph_fast[2] != 0) begin ready = 1; off_run = 0; end
+        else begin                                     // the adversary looks at the offered write first
+          hold = (env == 5) ? int'(vecs[vb + 2 * VL + (nc % VL)]) : OFF_CAP;
+          wr_ready = 1'b0; #1;
+          if (wr_valid === 1'b1 && off_run < hold) begin ready = 0; off_run++; end
+          else begin ready = 1; off_run = 0; end
+        end
+        if (off_run > off_max) off_max = off_run;
+        wr_ready = ready[0];
+      end
+      if (va) begin qa_h = (qa_h + 1) % QD; qa_n--; na++; end
+      if (vw) begin qw_h = (qw_h + 1) % QD; qw_n--; nw++; end
+      @(negedge clk);                                  // outputs of cycle t have settled
+      if (err === 1'b1 && t_done == 0) begin
+        r_stopped = 2;
+        if (fat == 0 && unfair == 0) begin             // fault-free and BoundedFair: any err is a false alarm
+          r_errors++; $display("TB_ERROR seed=%0d case=%0d cycle=%0d err raised without a fault", k, c, t);
+        end
+        break;
+      end
+      if (done === 1'b1 && t_done == 0) begin          // observation: memory before this cycle's edge
+        r_stopped = 1; t_done = t;
+        r_yok = 1'b1;
+        for (int a = 0; a < NY / N; a++) if (!written[a] || ymem[a] !== y_word(a)) r_yok = 1'b0;
+        if (fat != 0 || post == 0) break;
+      end
+      if (t_done != 0 && t >= t_done + post) break;    // +POST: the cycles after done, for the credit limit
+      if (t > limit) begin r_stopped = 3; break; end
+      if (wr_valid === 1'b1 && wr_ready === 1'b1) begin
+        ymem[wr_addr] = wr_data; written[wr_addr] = 1'b1; nc++;
+      end
+      if (rda_req === 1'b1) begin
+        lat = read_latency();
+        last_a = (t + lat > last_a + 1) ? t + lat : last_a + 1;
+        if (env < 3 && last_a - t > lat_max) lat_max = last_a - t;
+        qa_t[(qa_h + qa_n) % QD] = (env < 3) ? last_a : t; qa_a[(qa_h + qa_n) % QD] = int'(rda_addr); qa_n++; r_na++;
+      end
+      if (rdw_req === 1'b1) begin
+        lat = read_latency();
+        last_w = (t + lat > last_w + 1) ? t + lat : last_w + 1;
+        if (env < 3 && last_w - t > lat_max) lat_max = last_w - t;
+        qw_t[(qw_h + qw_n) % QD] = (env < 3) ? last_w : t; qw_a[(qw_h + qw_n) % QD] = int'(rdw_addr); qw_n++; r_nw++;
+      end
+      if (qa_n > r_outmax) r_outmax = qa_n;
+      if (qw_n > r_outmax) r_outmax = qw_n;
+      if (CREDIT != 0 && (qa_n > CREDIT || qw_n > CREDIT)) r_over++;
+      if (qa_n >= QD || qw_n >= QD) begin $display("TB_ERROR response queue overflow"); $fatal(1, "FAIL"); end
+      u = rnd();
+      if (env == 0) begin
+        ready = 1; off_run = 0;
+      end else if (env >= 2) begin
+        // decided at the start of the next cycle
+      end else if (ready != 0) begin
+        if (u % 8 == 0) begin ready = 0; off_run = 1; end
+      end else if (u % 4 == 0 || off_run >= OFF_CAP) begin
+        ready = 1; off_run = 0;
+      end else off_run++;
+      if (off_run > off_max) off_max = off_run;
+      ga = garbage(); gw = garbage();
+      @(posedge clk); #1;
+      t++;
+    end
+    r_cycles = (t_done != 0) ? t_done - 1 : t - 1; r_nc = nc;
+    if (fat == 0 && r_stopped == 1 && !r_yok) begin
+      r_errors++; $display("TB_ERROR seed=%0d case=%0d a Y word is wrong or not written at done", k, c);
+    end
+    if (fat == 0 && r_over != 0) begin
+      r_errors++; $display("TB_ERROR seed=%0d case=%0d credit limit broken in %0d cycles", k, c, r_over);
+    end
+  endtask
+
+  // ---- the campaign ----
+  int k0 = 0, k1 = 1, c0 = 0, c1 = 1, v0 = 0, v1 = 1, part = 0, nparts = 1, mode = 0, nflips = 4, maxprint = 200;
+  int one_at = 1, one_idx = 0, bound = 0, show = 0, ff_len = 0;
+  int unsigned fseed = 1;
+  string vecfile;
+  longint n_flips = 0, n_det = 0, n_mask = 0, n_corr = 0, n_hang = 0, n_late = 0, n_over = 0;
+  longint lat_hist [0:4];                              // detection 0, 1, 2, 3..9, 10 or more cycles after the flip
+  int det_lat_max = 0, printed = 0, end_max = 0;
+  int runs = 0, ff_errors = 0, ff_max = 0;
+  longint ff_cycles = 0;
+
+  task automatic one_flip(input int k, input int c, input int v, input int at, input int idx, input int bnd);
+    int lat;
+    string kind;
+    bit late;
+    run_case(k, c, v * 3 * VL, at, idx, (unfair != 0) ? ff_len + SLACK : bnd + SLACK);
+    n_flips++;
+    late = (r_stopped != 3) && (r_cycles > bnd);
+    if (r_stopped != 3 && r_cycles > end_max) end_max = r_cycles;
+    if (r_stopped == 2) begin
+      kind = "detected"; n_det++;
+      lat = r_cycles + 1 - at;
+      if (lat > det_lat_max) det_lat_max = lat;
+      lat_hist[(lat <= 2) ? lat : (lat < 10) ? 3 : 4]++;
+    end else if (r_stopped == 1 && r_yok) begin
+      kind = "masked"; n_mask++;
+    end else if (r_stopped == 1) begin
+      kind = "corrupt"; n_corr++;
+    end else begin
+      kind = "hang"; n_hang++;
+    end
+    if (late) n_late++;
+    if (r_over != 0) n_over++;
+    if (((r_stopped == 3 && unfair == 0) || kind == "corrupt" || late || r_over != 0) && printed < maxprint) begin
+      printed++;
+      $display("TB_VIOLATION kind=%s late=%0d over=%0d seed=%0d case=%0d vec=%0d at=%0d idx=%0d cycles=%0d bound=%0d",
+               kind, late, r_over, k, c, v, at, idx, r_cycles, bnd);
+    end
+    if (show != 0)
+      $display("TB_FLIP seed=%0d case=%0d vec=%0d at=%0d idx=%0d kind=%s cycles=%0d over=%0d", k, c, v, at, idx, kind,
+               r_cycles, r_over);
+  endtask
+
+  initial begin
+    int ff, at, idx, bnd;
+    $readmemh("vectors.dat", data_all);
+    void'($value$plusargs("ENV=%d", env)); void'($value$plusargs("K0=%d", k0)); void'($value$plusargs("K1=%d", k1));
+    void'($value$plusargs("C0=%d", c0)); void'($value$plusargs("C1=%d", c1)); void'($value$plusargs("PART=%d", part));
+    void'($value$plusargs("V0=%d", v0)); void'($value$plusargs("V1=%d", v1));
+    void'($value$plusargs("NPARTS=%d", nparts)); void'($value$plusargs("MODE=%d", mode));
+    void'($value$plusargs("FLIPS=%d", nflips)); void'($value$plusargs("MAXPRINT=%d", maxprint));
+    void'($value$plusargs("AT=%d", one_at)); void'($value$plusargs("IDX=%d", one_idx));
+    void'($value$plusargs("BOUND=%d", bound)); void'($value$plusargs("SHOW=%d", show));
+    void'($value$plusargs("FSEED=%d", fseed));
+    void'($value$plusargs("UNFAIR=%d", unfair)); void'($value$plusargs("POST=%d", post));
+    if (env == 5) begin
+      if (!$value$plusargs("VEC=%s", vecfile)) begin
+        $display("TB_ERROR ENV 5 needs +VEC=<file>"); $fatal(1, "FAIL");
+      end
+      $readmemh(vecfile, vecs);
+      if (v1 > NVMAX) begin $display("TB_ERROR at most %0d vectors", NVMAX); $fatal(1, "FAIL"); end
+    end else begin v0 = 0; v1 = 1; end
+    if (c1 > NCASES) begin $display("TB_ERROR only %0d cases in this build", NCASES); $fatal(1, "FAIL"); end
+    for (int i = 0; i < 5; i++) lat_hist[i] = 0;
+    for (int k = k0; k < k1; k++)
+      for (int c = c0; c < c1; c++)
+        for (int v = v0; v < v1; v++) begin
+          run_case(k, c, v * 3 * VL, 0, 0, 200000);      // fault-free
+          ff = r_cycles; ff_len = ff; runs++; ff_cycles += ff; ff_errors += r_errors;
+          if (r_stopped == 3 || (r_stopped != 1 && unfair == 0)) ff_errors++;
+          if (ff > ff_max) ff_max = ff;
+          if (show != 2)
+            $display("TB_CASE seed=%0d case=%0d vec=%0d cycles=%0d stop=%0d out_max=%0d reqs=%0d,%0d writes=%0d", k, c,
+                     v, ff, r_stopped, r_outmax, r_na, r_nw, r_nc);
+          else if (ff > bound || r_stopped != 1 || r_errors != 0)
+            $display("TB_LONG seed=%0d case=%0d vec=%0d cycles=%0d stop=%0d", k, c, v, ff, r_stopped);
+          if (r_stopped != 1 || r_errors != 0) continue;
+          bnd = (unfair != 0) ? 100000000 : (bound != 0) ? bound : ff;
+          if (mode == 1) begin
+            for (at = 1; at <= ff + 1; at++)
+              if (at % nparts == part)
+                for (idx = 0; idx < NBITS; idx++) one_flip(k, c, v, at, idx, bnd);
+          end else if (mode == 2) begin
+            fs = (fseed * 32'd2654435761) ^ (SEED + 32'd7919 * c + 32'd104729 * k + 32'd15485863 * v) ^ 32'hA5A5A5A5;
+            if (fs == 0) fs = 32'h9E3779B9;
+            for (int f = 0; f < nflips; f++) begin
+              at = 1 + int'(frnd() % unsigned'(ff + 1));
+              idx = int'(frnd() % unsigned'(NBITS));
+              one_flip(k, c, v, at, idx, bnd);
+            end
+          end else if (mode == 3) one_flip(k, c, v, one_at, one_idx, bnd);
+        end
+    if (unfair == 0 && ((env < 3 && lat_max > D_BOUND) || gap_max > OFF_CAP || off_max > OFF_CAP)) begin   // harness
+      ff_errors++;
+      $display("TB_ENV_ERROR latency %0d, read gap %0d or off-run %0d outside BoundedFair %0d", lat_max, gap_max,
+               off_max, D_BOUND);
+    end
+    $display("TB_FF runs=%0d cycles=%0d max=%0d errors=%0d lat_max=%0d gap_max=%0d off_max=%0d", runs, ff_cycles,
+             ff_max, ff_errors, lat_max, gap_max, off_max);
+    $display("TB_FAULTS flips=%0d masked=%0d corrupt=%0d detected=%0d hangs=%0d late=%0d overdrawn=%0d end_max=%0d",
+             n_flips, n_mask, n_corr, n_det, n_hang, n_late, n_over, end_max);
+    $display("TB_DETLAT 0=%0d 1=%0d 2=%0d 3to9=%0d ge10=%0d max=%0d", lat_hist[0], lat_hist[1], lat_hist[2],
+             lat_hist[3], lat_hist[4], det_lat_max);
+    $display("TB_END errors=%0d", ff_errors + int'(n_corr) + ((unfair != 0) ? 0 : int'(n_hang)) + int'(n_late) +
+             int'(n_over));
+    $finish;
+  end
+endmodule

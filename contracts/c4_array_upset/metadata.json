@@ -1,0 +1,169 @@
+{
+  "name": "c7c_router_upset",
+  "module_name": "noc_router",
+  "tb_module": "tb",
+  "language": "spirehdl",
+  "starting_point": "context/starting_point.py",
+  "cost_metric": "system_area_cycles_product",
+  "technology": "asap7",
+  "target_delay": 500,
+  "params": {
+    "rows": 4,
+    "cols": 4,
+    "a": 4,
+    "dw": 16,
+    "yw": 44,
+    "hop": 2
+  },
+  "harness": {
+    "kinds": 5,
+    "seeds": 4,
+    "cycles": 4000,
+    "seed": 1,
+    "d_bound": 20,
+    "array_runs": 4,
+    "cases": 64,
+    "core": "70518109ed",
+    "upset_passes": 8
+  },
+  "contract": {
+    "name": "C7",
+    "router_contract": "C6",
+    "core_contract": "C3",
+    "d_bound": 20,
+    "stage": 2,
+    "credit_limit": 2,
+    "starting_point_bound": 14,
+    "upsets": "at most one register bit per core, any cycle; core registers only"
+  },
+  "rtlscout_metric": {
+    "name": "area",
+    "technology": "asap7",
+    "target_delay": 500
+  },
+  "cost": {
+    "core": "70518109ed",
+    "core_bound": 1096,
+    "core_t1": 184,
+    "core_slope": 48,
+    "core_area": 410.22,
+    "core_t1_run": "c3_upset/tb.sv on the core with -GENV=0",
+    "upset_bound": 2234,
+    "upset_slope": 98
+  },
+  "lean": {
+    "dir": "lean/slot",
+    "frozen": [
+      "SpireSemantics.lean",
+      "Interface.lean",
+      "Spec.lean"
+    ],
+    "objective": "swacp",
+    "objective_constants": {
+      "bound": 2234,
+      "slope": 98,
+      "cap": 20,
+      "area": {
+        "asap7": 410.22
+      }
+    },
+    "delay_limit": 478.17,
+    "spec": [
+      "RouterGrid.lean"
+    ],
+    "correct": "def Correct {\u03c3 : Type} (d_r : Nat) (m : Machine Inputs Outputs \u03c3) : Prop :=\n  d_r \u2264 20 \u2227 RouterGrid.Contract (d_r - 2) (d_r - 2) m",
+    "statement": "Spec.Correct <WORST_CYCLES> <Circuit>.machine",
+    "array_theorem": {
+      "dir": "lean/array",
+      "theorem": "ArrayInstance.slot_array_upset : Spec.Correct d_r m \u2192 RouterArray.DoneWithin (fun r c => Supervisor.bound 1096 d_r (up r c)) (2 * d_r) m (tiles up)",
+      "core": "70518109ed",
+      "core_bound": 1096
+    },
+    "testbench_checks": [
+      {
+        "name": "traffic",
+        "args": [
+          "-GNSEEDS=64"
+        ],
+        "max_cycles": "<WORST_CYCLES>"
+      },
+      {
+        "name": "array",
+        "args": [
+          "-GCORES=1"
+        ],
+        "max_cycles": "<WORST_CYCLES>"
+      },
+      {
+        "name": "upset",
+        "args": [
+          "-GCORES=1",
+          "-GFLIPS=1"
+        ],
+        "max_cycles": "<WORST_CYCLES>"
+      },
+      {
+        "name": "upsets",
+        "args": [
+          "-GCORES=1",
+          "-GFLIPS=16"
+        ],
+        "max_cycles": "<WORST_CYCLES>"
+      }
+    ],
+    "starting_point_proof": {
+      "circuit": "GoldenCircuit.lean",
+      "file": "GoldenCircuitProof.lean",
+      "theorem": "GoldenCircuitProof.implements : Spec.Correct 14 GoldenCircuit.machine",
+      "parts": [
+        "RouterLines.lean",
+        "RouterProof.lean"
+      ],
+      "by": "RouterProof.golden_contract"
+    }
+  },
+  "sim": {
+    "objective": "swacp",
+    "objective_constants": {
+      "bound": 2234,
+      "slope": 98,
+      "cap": 20,
+      "area": {
+        "asap7": 410.22
+      }
+    },
+    "delay_limit": 478.17,
+    "testbench_checks": [
+      {
+        "name": "traffic",
+        "args": [
+          "-GNSEEDS=64"
+        ]
+      },
+      {
+        "name": "array",
+        "args": [
+          "-GCORES=1"
+        ]
+      },
+      {
+        "name": "upset",
+        "args": [
+          "-GCORES=1",
+          "-GFLIPS=1"
+        ]
+      },
+      {
+        "name": "upsets",
+        "args": [
+          "-GCORES=1",
+          "-GFLIPS=16"
+        ]
+      }
+    ]
+  },
+  "source": {
+    "origin": "own design: noc_router, the router of the array of accel_core tiles, with upsets in the cores (proposal Sec. 21.11)",
+    "generator": "metadocuments/accel_contracts/gen_router_upset.py"
+  }
+}

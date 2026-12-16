@@ -1,0 +1,295 @@
+{
+  "class": "sequential",
+  "clock": {
+    "clk": "clk",
+    "rst": "rst"
+  },
+  "created": 1794700685,
+  "golden_sha": "64f006988fd8545d62e1be98b509758ebfd1456ad0e3a87380b837ba190b0428",
+  "name": "noc_router",
+  "ports": [
+    {
+      "dir": "input",
+      "name": "clk",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "input",
+      "name": "rst",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "input",
+      "name": "c_rda_req",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "input",
+      "name": "c_rda_addr",
+      "signed": false,
+      "width": 4
+    },
+    {
+      "dir": "input",
+      "name": "c_rdw_req",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "input",
+      "name": "c_rdw_addr",
+      "signed": false,
+      "width": 4
+    },
+    {
+      "dir": "input",
+      "name": "c_wr_valid",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "input",
+      "name": "c_wr_addr",
+      "signed": false,
+      "width": 4
+    },
+    {
+      "dir": "input",
+      "name": "c_wr_data",
+      "signed": false,
+      "width": 44
+    },
+    {
+      "dir": "output",
+      "name": "c_rda_valid",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "output",
+      "name": "c_rda_data",
+      "signed": false,
+      "width": 16
+    },
+    {
+      "dir": "output",
+      "name": "c_rdw_valid",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "output",
+      "name": "c_rdw_data",
+      "signed": false,
+      "width": 16
+    },
+    {
+      "dir": "output",
+      "name": "c_wr_ready",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "input",
+      "name": "xq_i_valid",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "input",
+      "name": "xq_i_hop",
+      "signed": false,
+      "width": 2
+    },
+    {
+      "dir": "input",
+      "name": "xq_i_addr",
+      "signed": false,
+      "width": 4
+    },
+    {
+      "dir": "output",
+      "name": "xq_o_valid",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "output",
+      "name": "xq_o_hop",
+      "signed": false,
+      "width": 2
+    },
+    {
+      "dir": "output",
+      "name": "xq_o_addr",
+      "signed": false,
+      "width": 4
+    },
+    {
+      "dir": "input",
+      "name": "xr_i_valid",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "input",
+      "name": "xr_i_hop",
+      "signed": false,
+      "width": 2
+    },
+    {
+      "dir": "input",
+      "name": "xr_i_data",
+      "signed": false,
+      "width": 16
+    },
+    {
+      "dir": "output",
+      "name": "xr_o_valid",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "output",
+      "name": "xr_o_hop",
+      "signed": false,
+      "width": 2
+    },
+    {
+      "dir": "output",
+      "name": "xr_o_data",
+      "signed": false,
+      "width": 16
+    },
+    {
+      "dir": "input",
+      "name": "wq_i_valid",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "input",
+      "name": "wq_i_hop",
+      "signed": false,
+      "width": 2
+    },
+    {
+      "dir": "input",
+      "name": "wq_i_addr",
+      "signed": false,
+      "width": 4
+    },
+    {
+      "dir": "output",
+      "name": "wq_o_valid",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "output",
+      "name": "wq_o_hop",
+      "signed": false,
+      "width": 2
+    },
+    {
+      "dir": "output",
+      "name": "wq_o_addr",
+      "signed": false,
+      "width": 4
+    },
+    {
+      "dir": "input",
+      "name": "wr_i_valid",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "input",
+      "name": "wr_i_hop",
+      "signed": false,
+      "width": 2
+    },
+    {
+      "dir": "input",
+      "name": "wr_i_data",
+      "signed": false,
+      "width": 16
+    },
+    {
+      "dir": "output",
+      "name": "wr_o_valid",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "output",
+      "name": "wr_o_hop",
+      "signed": false,
+      "width": 2
+    },
+    {
+      "dir": "output",
+      "name": "wr_o_data",
+      "signed": false,
+      "width": 16
+    },
+    {
+      "dir": "input",
+      "name": "yw_i_valid",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "input",
+      "name": "yw_i_hop",
+      "signed": false,
+      "width": 2
+    },
+    {
+      "dir": "input",
+      "name": "yw_i_addr",
+      "signed": false,
+      "width": 4
+    },
+    {
+      "dir": "input",
+      "name": "yw_i_data",
+      "signed": false,
+      "width": 44
+    },
+    {
+      "dir": "output",
+      "name": "yw_o_valid",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "output",
+      "name": "yw_o_hop",
+      "signed": false,
+      "width": 2
+    },
+    {
+      "dir": "output",
+      "name": "yw_o_addr",
+      "signed": false,
+      "width": 4
+    },
+    {
+      "dir": "output",
+      "name": "yw_o_data",
+      "signed": false,
+      "width": 44
+    }
+  ],
+  "registered_from": [
+    {
+      "at": 1794700685,
+      "name": "noc_router"
+    }
+  ],
+  "schema": 1
+}

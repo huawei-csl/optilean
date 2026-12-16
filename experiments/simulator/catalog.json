@@ -1,0 +1,263 @@
+{
+  "cores": [
+    {
+      "id": "58d7842754",
+      "label": "Starting core",
+      "area": 1050.6930880893606,
+      "delay": 982.5714,
+      "regbits": 314,
+      "claims": [
+        {
+          "bound": 1000,
+          "kind": "proved",
+          "assumed": 20
+        },
+        {
+          "bound": 520,
+          "kind": "proved",
+          "assumed": 10
+        }
+      ],
+      "track": "lean",
+      "adversarial": null,
+      "after": 0,
+      "quiet": false
+    },
+    {
+      "id": "63b6b55d79",
+      "label": "Core of the first proof-gated run",
+      "area": 259.3198711320355,
+      "delay": 546.9354,
+      "regbits": 356,
+      "claims": [
+        {
+          "bound": 888,
+          "kind": "proved",
+          "assumed": 20
+        }
+      ],
+      "track": "lean",
+      "adversarial": null,
+      "after": 0,
+      "quiet": false
+    },
+    {
+      "id": "ab81033cb0",
+      "label": "Best core proved for service within 20",
+      "area": 161.2402156236925,
+      "delay": 208.9898,
+      "regbits": 289,
+      "claims": [
+        {
+          "bound": 945,
+          "kind": "proved",
+          "assumed": 20
+        },
+        {
+          "bound": 635,
+          "kind": "proved",
+          "assumed": 10
+        }
+      ],
+      "track": "lean",
+      "adversarial": 945,
+      "after": 0,
+      "quiet": false
+    },
+    {
+      "id": "2dc18ae827",
+      "label": "Best core proved for service within 10",
+      "area": 187.3967370169538,
+      "delay": 207.4532,
+      "regbits": 340,
+      "claims": [
+        {
+          "bound": 494,
+          "kind": "proved",
+          "assumed": 10
+        }
+      ],
+      "track": "lean",
+      "adversarial": null,
+      "after": 0,
+      "quiet": false
+    },
+    {
+      "id": "9599855206",
+      "label": "Lean track, lineage 2: best core",
+      "area": 383.96430479537,
+      "delay": 218.7991,
+      "regbits": 813,
+      "claims": [
+        {
+          "bound": 520,
+          "kind": "proved",
+          "assumed": 20
+        }
+      ],
+      "track": "lean",
+      "adversarial": 520,
+      "after": 0,
+      "quiet": false
+    },
+    {
+      "id": "a030db515d",
+      "label": "Simulation track, lineage 2: best core",
+      "area": 309.40217055075436,
+      "delay": 203.7728,
+      "regbits": 673,
+      "claims": [
+        {
+          "bound": 504,
+          "kind": "observed",
+          "assumed": 20
+        }
+      ],
+      "track": "sim",
+      "adversarial": 649,
+      "after": 558,
+      "quiet": true
+    },
+    {
+      "id": "ab9c73b176",
+      "label": "Lean track, lineage 3: best core",
+      "area": 415.8653421626468,
+      "delay": 222.8507,
+      "regbits": 754,
+      "claims": [
+        {
+          "bound": 519,
+          "kind": "proved",
+          "assumed": 20
+        }
+      ],
+      "track": "lean",
+      "adversarial": 519,
+      "after": 0,
+      "quiet": false
+    },
+    {
+      "id": "adc0b97d4d",
+      "label": "Simulation track, lineage 3: best core",
+      "area": 329.62463314412105,
+      "delay": 189.594,
+      "regbits": 725,
+      "claims": [
+        {
+          "bound": 515,
+          "kind": "observed",
+          "assumed": 20
+        }
+      ],
+      "track": "sim",
+      "adversarial": 515,
+      "after": 0,
+      "quiet": false
+    }
+  ],
+  "routers": [
+    {
+      "id": "f0db778f4d",
+      "label": "Starting router",
+      "ports": "fixed",
+      "bound": 14,
+      "k": 5,
+      "area": 29.961901015784775,
+      "delay": 307.3414,
+      "regbits": 22
+    },
+    {
+      "id": "559b79b152",
+      "label": "Router of the first proof-gated run",
+      "ports": "fixed",
+      "bound": 10,
+      "k": 5,
+      "area": 26.31690004806231,
+      "delay": 243.1794,
+      "regbits": 24
+    },
+    {
+      "id": "2382fcf839",
+      "label": "Fastest router of the first run",
+      "ports": "fixed",
+      "bound": 10,
+      "k": 5,
+      "area": 26.331480398877893,
+      "delay": 208.9692,
+      "regbits": 24
+    },
+    {
+      "id": "8d9edd0a85",
+      "label": "Best router, optimized around the best core",
+      "ports": "fixed",
+      "bound": 10,
+      "k": 5,
+      "area": 23.546699312593233,
+      "delay": 206.0553,
+      "regbits": 24
+    },
+    {
+      "id": "f37f25c889",
+      "label": "Starting router for ports with jitter",
+      "ports": "jitter",
+      "bound": 15,
+      "k": 6,
+      "area": null,
+      "delay": null,
+      "regbits": 22
+    },
+    {
+      "id": "774ac231a4",
+      "label": "Proved router for ports with jitter",
+      "ports": "jitter",
+      "bound": 14,
+      "k": 6,
+      "area": null,
+      "delay": null,
+      "regbits": 22
+    }
+  ],
+  "start": {
+    "core": "2dc18ae827",
+    "router": "8d9edd0a85"
+  },
+  "checks": {
+    "modules": 14,
+    "moduleCycles": 6000,
+    "arrayRuns": 601,
+    "arrayCycles": 658923,
+    "quietRuns": 96,
+    "streamRuns": 289
+  },
+  "theorems": [
+    {
+      "core": "2dc18ae827",
+      "router": "8d9edd0a85",
+      "bound": 494
+    },
+    {
+      "core": "ab81033cb0",
+      "router": "2382fcf839",
+      "bound": 945
+    },
+    {
+      "core": "63b6b55d79",
+      "router": "f0db778f4d",
+      "bound": 888
+    }
+  ],
+  "streams": [
+    {
+      "core": "2dc18ae827",
+      "router": "8d9edd0a85",
+      "bound": 494,
+      "ports": "fixed"
+    },
+    {
+      "core": "ab81033cb0",
+      "router": "774ac231a4",
+      "bound": 945,
+      "ports": "jitter"
+    }
+  ]
+}

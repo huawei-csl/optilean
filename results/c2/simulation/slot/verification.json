@@ -1,0 +1,61 @@
+{
+  "author": "human",
+  "frozen": 1794762207,
+  "keep_registers": true,
+  "method": "testbench",
+  "objective": "warp",
+  "python_checks": [
+    {
+      "args": [
+        "--quiet"
+      ],
+      "files": [
+        "pysim.py",
+        "env.py",
+        "metadata.json"
+      ],
+      "name": "upsets",
+      "script": "pysim.py"
+    }
+  ],
+  "rtlscout_metric": {
+    "name": "area",
+    "target_delay": 500,
+    "technology": "asap7"
+  },
+  "schema": 1,
+  "sim_budget_s": 600.0,
+  "source": {
+    "files_sha": {
+      "description.md": "6a65ee3cac16cbf4ad794a971252b2ee0f793674514fe099dcd5f2564eb6e72e",
+      "harness/env.py": "a181d18556111e85e916bc2f121c33bec7845490e72d9ffb00dc8361ce5a6a8e",
+      "harness/metadata.json": "37e6f45d63cc2cbdc94c88ca890f1b60f5a6953b3607fe0684c704d727cd58fe",
+      "harness/pysim.py": "e0cfcbf4bd1f59871435a3325dfdc312166ffb4f5a3f96c73fe3745ac0eb84b5",
+      "tb.sv": "ca322c723fdbcdc521dbcb01d83ba90c80ad9f65a5a975070999a24c6ea84ad5",
+      "vectors.dat": "f8572fb1c8e92251b5ace6b5349d8bcaa9203f980b4da776907f9721c901cba8"
+    },
+    "folder": "contracts/c2_core_upset",
+    "metadata_sha": "37e6f45d63cc2cbdc94c88ca890f1b60f5a6953b3607fe0684c704d727cd58fe"
+  },
+  "testbench_checks": [
+    {
+      "args": [
+        "-GENV=2"
+      ],
+      "name": "adversary"
+    },
+    {
+      "args": [
+        "-GENV=3"
+      ],
+      "name": "slowest"
+    },
+    {
+      "args": [
+        "-GENV=4",
+        "-GNSEEDS=2048"
+      ],
+      "name": "phases"
+    }
+  ]
+}

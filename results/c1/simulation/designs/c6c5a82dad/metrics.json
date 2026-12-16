@@ -1,0 +1,74 @@
+{
+  "aig": {
+    "metrics": {
+      "aig_depth": 12,
+      "aig_latches": 314,
+      "aig_nodes": 1681
+    },
+    "objectives": {
+      "area": "aig_nodes",
+      "delay": "aig_depth"
+    }
+  },
+  "asap7": {
+    "metrics": {
+      "adp": 33957.31535953128,
+      "area": 166.03704522388796,
+      "delay": 204.5165
+    },
+    "objectives": {
+      "adp": "adp",
+      "area": "area",
+      "delay": "delay"
+    }
+  },
+  "testbench": {
+    "checks": {
+      "adversary": {
+        "args": [
+          "-GENV=2"
+        ],
+        "cycles_max": 801,
+        "limit": null,
+        "pass": true
+      },
+      "phases": {
+        "args": [
+          "-GENV=4",
+          "-GNSEEDS=2048"
+        ],
+        "cycles_max": 948,
+        "limit": null,
+        "pass": true
+      },
+      "slowest": {
+        "args": [
+          "-GENV=3"
+        ],
+        "cycles_max": 945,
+        "limit": null,
+        "pass": true
+      }
+    },
+    "cycles": 503,
+    "cycles_max": 503,
+    "cycles_mean": 449.61,
+    "reads": 4608,
+    "runs": 96,
+    "writes": 1536
+  },
+  "transistors": {
+    "metrics": {
+      "register_bits": 314,
+      "transistors_heavy": 11726
+    },
+    "objectives": {
+      "area": "transistors_heavy",
+      "delay": "aig.aig_depth"
+    }
+  },
+  "worst_cycles": {
+    "kind": "observed",
+    "value": 948
+  }
+}

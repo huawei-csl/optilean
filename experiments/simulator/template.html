@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OptiLean Array Simulator</title>
+<meta name="description" content="Run cores and routers that an AI agent optimized and Lean proved, in a 4 × 4 array, and compare what happens with what the proofs promise.">
+<style>
+@FONTS@
+  /* Layout: a lab bench. The brand band on top, the proof chain as three linked cards that hold the choices and
+     their live meters, then the array itself with the tiles measured against the bound. */
+  :root {
+    color-scheme: light;
+    --bg: #f2f5f8; --surface: #ffffff; --surface-2: #eaf0f5; --ink: #002b50; --ink-2: #3b556f; --ink-3: #72889e;
+    --line: #c8d4df; --line-2: #e0e7ee; --brand: #029101; --brand-2: #02c401; --pale: #e2f4dc;
+    --x: #1565c0; --w: #c26a00; --y: #029101; --bad: #c5301c; --badpale: #fbe6e2; --warn: #a86400; --warnpale: #fbefd9;
+    --btn: #002b50; --btn-ink: #ffffff; --plate: #ffffff;
+    --display: "Poppins", "Montserrat", "Helvetica Neue", Arial, sans-serif;
+    --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #051626; --surface: #0b2135; --surface-2: #112d47; --ink: #e7eff6; --ink-2: #aabdce; --ink-3: #70889e;
+      --line: #264863; --line-2: #18364f; --brand: #3fd43d; --brand-2: #02c401; --pale: #103a20;
+      --x: #6fb4ff; --w: #ffb24d; --y: #46d944; --bad: #ff8068; --badpale: #45201b; --warn: #ffb24d; --warnpale: #3b2c12;
+      --btn: #e7eff6; --btn-ink: #051626; --plate: #ffffff;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #051626; --surface: #0b2135; --surface-2: #112d47; --ink: #e7eff6; --ink-2: #aabdce; --ink-3: #70889e;
+    --line: #264863; --line-2: #18364f; --brand: #3fd43d; --brand-2: #02c401; --pale: #103a20;
+    --x: #6fb4ff; --w: #ffb24d; --y: #46d944; --bad: #ff8068; --badpale: #45201b; --warn: #ffb24d; --warnpale: #3b2c12;
+    --btn: #e7eff6; --btn-ink: #051626; --plate: #ffffff;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px;
+    line-height: 1.45; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding-block: 20px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  h1, h2, h3, p, dl, dd, ul, ol, table { margin: 0; padding: 0; }
+  .mono, output, td.n, dd { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  :focus-visible { outline: 2px solid var(--x); outline-offset: 2px; }
+  .ov { text-decoration: overline; }
+  sub { font-size: .72em; }
+
+  .brand { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 18px 36px; align-items: center;
+    margin-bottom: 20px; }
+  .plate { background: var(--plate); border-radius: 10px; padding: 10px 14px; border: 1px solid var(--line-2); }
+  .plate img { display: block; width: 100%; height: auto; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--brand); font-weight: 500; }
+  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(26px, 3.6vw, 40px); line-height: 1.1;
+    letter-spacing: -.01em; margin-top: 4px; text-wrap: balance; }
+  .lede { max-width: 66ch; color: var(--ink-2); margin-top: 10px; font-size: 17px; }
+
+  .chain { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .card { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px 16px; min-width: 0;
+    display: flex; flex-direction: column; gap: 10px; position: relative; }
+  .card + .card { border-left: 0; }
+  .card:first-child { border-radius: 10px 0 0 10px; }
+  .card:last-child { border-radius: 0 10px 10px 0; }
+  .card.verdict { background: var(--pale); border-color: var(--brand); }
+  .card.verdict.open { background: var(--warnpale); border-color: var(--warn); }
+  .card.verdict.broken { background: var(--badpale); border-color: var(--bad); }
+  .step { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--ink-3); }
+  .card h2 { font-family: var(--display); font-weight: 600; font-size: 20px; line-height: 1.2; }
+  .card select { width: 100%; }
+  .claim { color: var(--ink-2); font-size: 15px; }
+  .claim b { color: var(--ink); font-weight: 600; }
+  .claim .big { font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1; color: var(--ink); }
+  .facts { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+  .fld { display: grid; gap: 3px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--ink-3); }
+  .fld > span { white-space: nowrap; }
+  .meter { margin-top: auto; display: grid; gap: 5px; }
+  .meter .row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--ink-2); }
+  .meter .row b { font-family: var(--mono); font-weight: 500; color: var(--ink); }
+  .meter .row.more { font-size: 13px; min-height: 1.45em; }
+  .track { height: 10px; background: var(--line-2); position: relative; border-radius: 2px; }
+  .track i { position: absolute; inset: 0 auto 0 0; background: var(--brand); border-radius: 2px; }
+  .track.over i { background: var(--bad); }
+  .track.plain i { background: var(--ink-3); }
+  .track i.late { background: var(--bad); }
+  .track u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+  .pill { display: inline-block; font-size: 13px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+    border: 1px solid currentColor; white-space: nowrap; }
+  .pill.good { color: var(--brand); } .pill.bad { color: var(--bad); } .pill.warn { color: var(--warn); }
+  .pill.idle { color: var(--ink-3); }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-end; padding: 12px 14px; margin-top: 16px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+  .grp { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
+  .btn, select, input[type="number"] { font: 500 15px/1 var(--sans); height: 36px; padding: 0 14px; color: var(--ink);
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; }
+  .btn { cursor: pointer; }
+  .btn:hover { border-color: var(--ink-2); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); min-width: 92px;
+    font-weight: 600; }
+  select { padding: 0 8px; max-width: 100%; }
+  input[type="number"] { width: 92px; padding: 0 8px; font-family: var(--mono); font-size: 14px; }
+  .speed { display: flex; align-items: center; gap: 10px; height: 36px; }
+  input[type="range"] { width: 140px; accent-color: var(--brand); }
+  .speed output { font-size: 13px; color: var(--ink-2); min-width: 11ch; text-transform: none; letter-spacing: 0; }
+  .chk { display: inline-flex; gap: 6px; align-items: center; font-size: 15px; color: var(--ink-2); min-height: 36px;
+    cursor: pointer; }
+  .chk input { width: 16px; height: 16px; accent-color: var(--brand); margin: 0; }
+  .status { margin-left: auto; display: flex; gap: 18px; align-items: flex-end; }
+  .sched .small { flex: 1 1 340px; margin: 0; max-width: 86ch; }
+  .offs { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 68px); gap: 4px;
+    min-width: 0; }
+  .offs legend { grid-column: 1 / -1; padding: 0 0 3px; font-size: 12px; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--ink-3); }
+  .offs input { width: 68px; height: 30px; font-size: 13px; }
+  input:disabled { opacity: .55; }
+  .stat .k { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+  .stat .v { display: block; font-family: var(--mono); font-weight: 500; font-size: 22px; line-height: 1.15;
+    min-width: 4ch; }
+
+  .main { display: grid; grid-template-columns: minmax(0, 1fr) 356px; gap: 16px; margin-top: 16px;
+    align-items: start; }
+  .canvas-box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  canvas { display: block; width: 100%; }
+  #grid { aspect-ratio: 960 / 804; cursor: pointer; touch-action: manipulation; }
+  .under { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: space-between; padding: 10px 2px 0; }
+  .legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--ink-2); }
+  .legend li { display: inline-flex; align-items: center; gap: 6px; }
+  .g { width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid currentColor; display: inline-block; }
+  .g.r { background: currentColor; }
+  .g.d { background: currentColor; border-radius: 1px; transform: rotate(45deg) scale(.82); }
+  .g.x { color: var(--x); } .g.w { color: var(--w); } .g.y { color: var(--y); }
+  .view { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 16px; }
+  .side { display: grid; gap: 16px; }
+  .panel > header { display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    margin-bottom: 10px; }
+  .panel h2 { font-family: var(--display); font-size: 16px; font-weight: 600; }
+  h3 { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3);
+    margin: 12px 0 5px; }
+  .panel select { height: 30px; font-size: 14px; font-family: var(--mono); }
+  .tiles { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 8px; align-items: center;
+    font-size: 12px; font-family: var(--mono); }
+  .tiles .lab { color: var(--ink-3); }
+  .tiles .lab.sel { color: var(--ink); font-weight: 500; }
+  .tiles .track { height: 8px; }
+  .tiles .val { min-width: 4ch; text-align: right; color: var(--ink-2); }
+  .tiles .gap { grid-column: 1 / -1; height: 3px; }
+  .small { font-size: 14px; color: var(--ink-2); margin-top: 8px; }
+  a { color: inherit; text-decoration: underline; text-decoration-color: var(--brand); text-underline-offset: 2px; }
+  .kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: 15px; }
+  .kv dt { color: var(--ink-2); }
+  .kv dd { font-size: 13px; text-align: right; }
+  .ymat { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1px; font-family: var(--mono);
+    font-size: 11px; }
+  .ymat span { background: var(--surface-2); text-align: right; padding: 2px 3px; min-height: 19px;
+    color: var(--ink-3); }
+  .ymat span.on { color: var(--ink); background: var(--pale); }
+  .errs { list-style: none; font-size: 13px; font-family: var(--mono); color: var(--bad); margin-top: 8px; }
+
+  .wave { margin-top: 16px; }
+  #wave { height: 170px; }
+  .story { margin-top: 16px; }
+  .steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 28px; }
+  .steps > li { border-top: 2px solid var(--brand); padding-top: 10px; color: var(--ink-2); min-width: 0; }
+  .steps h3 { margin: 0 0 6px; font-family: var(--display); font-size: 17px; letter-spacing: 0; text-transform: none;
+    color: var(--ink); }
+  .steps p + p { margin-top: 8px; }
+  .story b, .notes b { color: var(--ink); font-weight: 600; }
+  .more { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line-2); }
+  .more > summary { width: fit-content; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); }
+  .more > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 4px; }
+  .fine { margin-top: 8px; padding-left: 18px; font-size: 14px; color: var(--ink-2); max-width: 120ch; display: grid;
+    gap: 4px; }
+  .notes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+  .notes p, .notes li { color: var(--ink-2); max-width: 70ch; }
+  .notes p + p { margin-top: 8px; }
+  .notes ul { padding-left: 18px; display: grid; gap: 5px; }
+  .scroll { overflow-x: auto; }
+  .ft { border-collapse: collapse; font-size: 14px; min-width: 100%; }
+  .ft th, .ft td { text-align: left; padding: 5px 14px 5px 0; border-bottom: 1px solid var(--line-2);
+    white-space: nowrap; }
+  .ft th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3);
+    border-bottom-color: var(--line); }
+  .ft td.n { font-size: 13px; }
+  code { font-family: var(--mono); font-size: .86em; }
+  footer { margin-top: 22px; color: var(--ink-3); font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px;
+    justify-content: space-between; }
+  footer b { color: var(--brand); font-family: var(--display); font-weight: 600; }
+
+  @media (max-width: 1020px) {
+    .main { grid-template-columns: minmax(0, 1fr); }
+    .side { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  }
+  @media (max-width: 900px) {
+    .chain { grid-template-columns: minmax(0, 1fr); }
+    .card + .card { border-left: 1px solid var(--line); border-top: 0; }
+    .card.verdict { border-left-color: var(--brand); }
+    .card:first-child { border-radius: 10px 10px 0 0; }
+    .card:last-child { border-radius: 0 0 10px 10px; }
+    .steps { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 700px) {
+    .brand { grid-template-columns: minmax(0, 1fr); }
+    .plate { max-width: 300px; }
+    .notes { grid-template-columns: minmax(0, 1fr); }
+    .status { margin-left: 0; }
+    input[type="range"] { width: 120px; }
+    #wave { height: 150px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <div class="plate"><img alt="OptiLean. Smaller by design. Correct by proof." src="data:image/png;base64,@LOGO@"
+      width="760" height="253"></div>
+    <div>
+      <p class="eyebrow">Array simulator</p>
+      <h1>Interactive simulation of the compute-array case study</h1>
+      <p class="lede">OptiLean lets an AI agent optimize hardware and admits a design only with a Lean proof of its
+        contract. Here sixteen such cores multiply matrices behind sixteen such routers. Pick a core and a router,
+        run the array, and compare what happens with what the proofs promise. For comparison the list also has
+        cores that a simulation gate admitted, which carry no proof.</p>
+    </div>
+  </header>
+
+  <section class="chain" aria-label="The designs and what is proved for them">
+    <div class="card">
+      <span class="step">1 · Core</span>
+      <label class="fld" for="core"><span>Matrix-multiply core</span><select id="core"></select></label>
+      <p class="claim" id="core-claim"></p>
+      <p class="facts" id="core-facts"></p>
+    </div>
+    <div class="card">
+      <span class="step">2 · Router</span>
+      <label class="fld" for="router"><span>Router of each tile</span><select id="router"></select></label>
+      <label class="fld" for="ports"><span>Memory read ports answer</span>
+        <select id="ports">
+          <option value="0">after 1 cycle</option>
+          <option value="2">after 1 or 2 cycles, at random</option>
+          <option value="3">after 1 or 2 cycles, in phases</option>
+          <option value="1">always after 2 cycles</option>
+        </select></label>
+      <p class="claim" id="router-claim"></p>
+      <p class="facts" id="router-facts"></p>
+      <div class="meter">
+        <div class="row"><span>Longest wait for service seen</span><b id="m-win">0</b></div>
+        <div class="track" id="t-win"><i></i><u></u></div>
+      </div>
+    </div>
+    <div class="card verdict" id="verdict">
+      <span class="step">3 · Array of 16 tiles</span>
+      <h2 id="v-head"></h2>
+      <p class="claim" id="v-claim"></p>
+      <div class="meter">
+        <div class="row"><span id="m-done-k">Slowest tile so far</span><b id="m-done">0</b></div>
+        <div class="track" id="t-done"><i></i><u></u></div>
+        <div class="row"><span id="v-note"></span><span class="pill idle" id="v-pill">not started</span></div>
+        <div class="row more"><span id="v-more"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bar" aria-label="Simulation controls">
+    <div class="grp">
+      <button id="btn-run" class="btn primary" type="button">Run</button>
+      <button id="btn-step" class="btn" type="button">Step</button>
+      <button id="btn-finish" class="btn" type="button">Finish</button>
+      <button id="btn-reset" class="btn" type="button">Reset</button>
+    </div>
+    <label class="fld" for="speed"><span>Speed</span>
+      <span class="speed"><input id="speed" type="range" min="0" max="100" step="1" value="55">
+        <output id="speed-out" for="speed"></output></span></label>
+    <div class="grp">
+      <label class="fld" for="seed"><span>Seed</span>
+        <input id="seed" type="number" min="1" max="999999" step="1" value="1" inputmode="numeric"></label>
+      <button id="btn-seed" class="btn" type="button">New seed</button>
+      <label class="chk" for="rstart"><input id="rstart" type="checkbox">
+        <span>Random start values</span></label>
+      <label class="chk" for="quiet"><input id="quiet" type="checkbox">
+        <span>Silent after done</span></label>
+    </div>
+    <div class="status">
+      <div class="stat"><span class="k">Cycle</span><span class="v" id="st-cycle">0</span></div>
+      <div class="stat"><span class="k" id="st-done-k">Tiles done</span><span class="v" id="st-done">0/16</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="bar sched" aria-label="Schedule">
+    <label class="fld" for="sched"><span>Schedule</span>
+      <select id="sched">
+        <option value="once">All tiles together, one frame</option>
+        <option value="row">Streaming, row after row</option>
+        <option value="col">Streaming, column after column</option>
+        <option value="diag">Streaming, diagonal after diagonal</option>
+        <option value="custom">Streaming, your own start cycles</option>
+      </select></label>
+    <label class="fld" for="frames" id="f-frames"><span>Frames</span>
+      <input id="frames" type="number" min="1" max="3" step="1" value="3" inputmode="numeric"></label>
+    <label class="fld" for="period" id="f-period"><span>Period, cycles</span>
+      <input id="period" type="number" min="1" step="1" value="1" inputmode="numeric"></label>
+    <label class="fld" for="stagger" id="f-stagger"><span>Step, cycles</span>
+      <input id="stagger" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
+    <label class="fld" for="lead" id="f-lead"><span>X ahead, cycles</span>
+      <input id="lead" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
+    <fieldset class="offs" id="offs" hidden><legend>Start cycle of each tile, by row and column</legend></fieldset>
+    <p class="small" id="sched-note"></p>
+  </section>
+
+  <div class="main">
+    <section aria-label="The array">
+      <div class="canvas-box">
+        <canvas id="grid" role="img" tabindex="0"
+          aria-label="The 4 by 4 array: cores, routers, the three memories and the words that travel between them"></canvas>
+      </div>
+      <div class="under">
+        <ul class="legend" aria-label="Legend">
+          <li><i class="g q x"></i>X request</li>
+          <li><i class="g r x"></i>X word</li>
+          <li><i class="g q w"></i>W request</li>
+          <li><i class="g r w"></i>W word</li>
+          <li><i class="g d y"></i>Y write</li>
+        </ul>
+        <div class="view">
+          <label class="chk" for="show-x"><input id="show-x" type="checkbox" checked><span>X</span></label>
+          <label class="chk" for="show-w"><input id="show-w" type="checkbox" checked><span>W</span></label>
+          <label class="chk" for="show-y"><input id="show-y" type="checkbox" checked><span>Y</span></label>
+          <label class="chk" for="dim"><input id="dim" type="checkbox"><span>Only the selected tile</span></label>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-label="Every tile against the bound">
+        <header><h2>Tiles against the bound</h2><span class="facts" id="tiles-scale"></span></header>
+        <div class="tiles" id="tiles"></div>
+        <p class="small" id="tiles-note"></p>
+        <ul class="errs" id="m-errs"></ul>
+      </section>
+      <section class="panel" aria-label="Selected tile">
+        <header>
+          <h2>Tile</h2>
+          <label for="tile"><span class="sr">Selected tile</span><select id="tile"></select></label>
+        </header>
+        <dl class="kv" id="insp"></dl>
+        <h3>Result Y = X · W of this tile</h3>
+        <div class="ymat" id="ymat"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="panel wave" aria-label="Signals of the selected tile">
+    <header><h2>Signals at the core of tile <span id="wave-tile" class="mono">(1, 1)</span></h2>
+      <span class="facts">last 96 cycles</span></header>
+    <canvas id="wave" role="img" aria-label="Waveform of the selected core's request, word, write and done signals"></canvas>
+  </section>
+
+  <section class="panel story" aria-label="How the guarantee is put together">
+    <header><h2>How the guarantee is put together</h2></header>
+    <ol class="steps">
+      <li>
+        <h3>The core's contract</h3>
+        <p><b>Assumes</b> that each of its three channels, the reads of X and W and the write of Y, is served at
+          least once in every <span class="ov">B</span><sub>s</sub> cycles. Nothing else is known about the memory
+          side.</p>
+        <p><b>Proves</b> that it never has more than two reads outstanding on a channel, and that the result is
+          correct and <code>done</code> rises within the completion bound B<sub>c</sub>. The proof covers every
+          memory side that keeps the assumption, where a simulation covers the ones it happened to run.</p>
+      </li>
+      <li>
+        <h3>The router's contract</h3>
+        <p><b>Assumes</b> only that every core keeps its limit of two outstanding reads. What the cores request and
+          what the memories hold is arbitrary.</p>
+        <p><b>Proves</b> that every read is answered in order with the right word, and that every channel of every
+          core is served at least once in every B<sub>s</sub> cycles, the service bound. A router for ports with
+          jitter proves this for every choice of one or two cycles the ports can make.</p>
+      </li>
+      <li>
+        <h3>The array</h3>
+        <p>Seen from one core, the network is a memory side that serves each channel within B<sub>s</sub>. If
+          B<sub>s</sub> ≤ <span class="ov">B</span><sub>s</sub>, that is a case the core's proof covers, so every tile
+          is done within B<sub>c</sub>. The router in turn needs the cores' limit of two reads, which the cores
+          prove. The argument goes cycle by cycle, so neither promise is used before it is established.</p>
+        <p>Core and router are optimized separately, each against the other's contract, and the bound of the array
+          never has to be simulated to be known.</p>
+      </li>
+    </ol>
+    <details class="more">
+      <summary>Details and limits</summary>
+      <ul class="fine" id="fine"></ul>
+    </details>
+  </section>
+
+  <div class="notes">
+    <section class="panel">
+      <header><h2>What travels on the links</h2></header>
+      <div class="scroll">
+        <table class="ft">
+          <thead><tr><th>Channel</th><th>Direction</th><th>Fields</th><th>Bits</th></tr></thead>
+          <tbody>
+            <tr><td>X request</td><td>west along the row</td><td>valid, hop tag (2), address (4)</td><td
+              class="n">7</td></tr>
+            <tr><td>X word</td><td>east along the row</td><td>valid, hop tag (2), data (16)</td><td
+              class="n">19</td></tr>
+            <tr><td>W request</td><td>north along the column</td><td>valid, hop tag (2), address (4)</td><td
+              class="n">7</td></tr>
+            <tr><td>W word</td><td>south along the column</td><td>valid, hop tag (2), data (16)</td><td
+              class="n">19</td></tr>
+            <tr><td>Y write</td><td>east along the row</td><td>valid, hop tag (2), address (4), data (44)</td><td
+              class="n">51</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small">Each core computes Y = X · W for 8 × 8 matrices of signed 4-bit numbers. It reads X from the
+        memory at the west end of its row and W from the one at the north end of its column, 16 words each, and
+        writes 16 words of Y to the east. A memory port serves one word per cycle and is shared by the four tiles
+        of its row or column, which is why a core has to wait.</p>
+      <p class="small">A router sends its own request with hop tag 0 and adds 1 to every request it forwards, so the
+        port sees how far away the sender is. No message carries tile coordinates, and all 16 routers are the same
+        circuit. A register stage sits between each core and its router.</p>
+    </section>
+    <section class="panel">
+      <header><h2>What runs in this page</h2></header>
+      <ul id="prov"></ul>
+      <p class="small">Keys: space runs or pauses, <code>.</code> steps one cycle, <code>f</code> finishes the run,
+        <code>r</code> resets. Click a tile to select it.</p>
+    </section>
+  </div>
+
+  <footer><span><b>OptiLean</b> · Smaller by design. Correct by proof.</span>
+    <span><a href="https://arxiv.org/abs/2612.16515">Trusted and Scalable Agentic Hardware Optimization under Formal
+      Specifications</a></span></footer>
+</div>
+<script>
+// Generated by build_page.py: the designs (emit_js.py, from their Spire netlists) and what is proved for them.
+@SIMULATION@
+@UI@
+</script>
+</body>
+</html>

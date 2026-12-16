@@ -1,0 +1,30 @@
+{
+  "admitted": [
+    "agent:rtl-slot:cef147e06d",
+    "agent:rtl-slot:311dd6d4b3",
+    "agent:rtl-slot:17e05e10c1",
+    "agent:rtl-slot:2a94b0a314",
+    "agent:rtl-slot:79fe096fd2",
+    "agent:rtl-slot:8309c33d62",
+    "agent:rtl-slot:8ab81bce66",
+    "agent:rtl-slot:7c0ed34478",
+    "agent:rtl-slot:f0b7a967ce",
+    "agent:rtl-slot:70518109ed",
+    "agent:rtl-slot:012958a98e"
+  ],
+  "agent_s": 7163.5,
+  "cost_usd": 23.782,
+  "duration_s": 8491.2,
+  "method": "lean",
+  "model": "proprietary LLM",
+  "resources": {
+    "cpus": 8.0,
+    "memory": "16g",
+    "wall_clock_min": 120.0
+  },
+  "rtlscout": "cf1af2a",
+  "run": "lean_c3_proprietary_asap7_120m_20261115_0057",
+  "spec_key": "a6e629857fc7464eea2e4101382b62d8f7f113f9d375d6b27c52da9795ce3d17",
+  "spire": "1d9e470",
+  "stop_reason": "completed"
+}

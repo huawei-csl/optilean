@@ -1,0 +1,116 @@
+{
+  "name": "c2_credit_bounded",
+  "module_name": "accel_core",
+  "tb_module": "tb",
+  "language": "spirehdl",
+  "starting_point": "context/starting_point.py",
+  "cost_metric": "area_runtime_product",
+  "technology": "asap7",
+  "target_delay": 500,
+  "params": {
+    "T": 8,
+    "D": 8,
+    "DP": 8,
+    "n": 4,
+    "w": 4
+  },
+  "harness": {
+    "cases": 6,
+    "seeds": 16,
+    "seed": 1,
+    "env": "contention",
+    "d_bound": 20,
+    "off_cap": 19
+  },
+  "contract": {
+    "name": "C2",
+    "credit_limit": 2,
+    "d_bound": 20,
+    "starting_point_bound": 1000
+  },
+  "rtlscout_metric": {
+    "name": "area",
+    "technology": "asap7",
+    "target_delay": 500
+  },
+  "lean": {
+    "dir": "lean/slot",
+    "frozen": [
+      "SpireSemantics.lean",
+      "Interface.lean",
+      "Spec.lean"
+    ],
+    "objective": "warp",
+    "spec": [
+      "AccelTask.lean",
+      "AccelCredit.lean",
+      "AccelBounded.lean"
+    ],
+    "correct": "def Correct {\u03c3 : Type} (B : Nat) (m : Machine Inputs Outputs \u03c3) : Prop :=\n  AccelCredit.CreditLimit 2 m \u2227 AccelBounded.Contract B m",
+    "statement": "Spec.Correct <WORST_CYCLES> <Circuit>.machine",
+    "testbench_checks": [
+      {
+        "name": "adversary",
+        "args": [
+          "-GENV=2"
+        ],
+        "max_cycles": "<WORST_CYCLES>"
+      },
+      {
+        "name": "slowest",
+        "args": [
+          "-GENV=3"
+        ],
+        "max_cycles": "<WORST_CYCLES>"
+      },
+      {
+        "name": "phases",
+        "args": [
+          "-GENV=4",
+          "-GNSEEDS=2048"
+        ],
+        "max_cycles": "<WORST_CYCLES>"
+      }
+    ],
+    "starting_point_proof": {
+      "circuit": "GoldenCircuit.lean",
+      "file": "GoldenCircuitProof.lean",
+      "theorem": "GoldenCircuitProof.implements : Spec.Correct 1000 GoldenCircuit.machine",
+      "parts": [
+        "AccelCircuit.lean",
+        "AccelProof.lean",
+        "AccelCreditProof.lean",
+        "AccelBoundedProof.lean"
+      ],
+      "by": "\u27e8AccelCreditProof.golden_credit, AccelBoundedProof.golden_contract\u27e9"
+    }
+  },
+  "sim": {
+    "objective": "warp",
+    "testbench_checks": [
+      {
+        "name": "adversary",
+        "args": [
+          "-GENV=2"
+        ]
+      },
+      {
+        "name": "slowest",
+        "args": [
+          "-GENV=3"
+        ]
+      },
+      {
+        "name": "phases",
+        "args": [
+          "-GENV=4",
+          "-GNSEEDS=2048"
+        ]
+      }
+    ]
+  },
+  "source": {
+    "origin": "own design: accel_core, one core of many (proposal Sec. 18)",
+    "generator": "metadocuments/accel_contracts/gen_benchmarks.py"
+  }
+}

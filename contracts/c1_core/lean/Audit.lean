@@ -1,0 +1,2 @@
+import GoldenCircuitProof
+#print axioms GoldenCircuitProof.implements

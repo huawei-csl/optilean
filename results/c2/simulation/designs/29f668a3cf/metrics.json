@@ -1,0 +1,108 @@
+{
+  "aig": {
+    "metrics": {
+      "aig_depth": 27,
+      "aig_latches": 501,
+      "aig_nodes": 6270
+    },
+    "objectives": {
+      "area": "aig_nodes",
+      "delay": "aig_depth"
+    }
+  },
+  "asap7": {
+    "metrics": {
+      "adp": 126680.16931871584,
+      "area": 331.6220908988754,
+      "delay": 382.0016
+    },
+    "objectives": {
+      "adp": "adp",
+      "area": "area",
+      "delay": "delay"
+    }
+  },
+  "testbench": {
+    "checks": {
+      "adversary": {
+        "args": [
+          "-GENV=2"
+        ],
+        "cycles_max": 659,
+        "limit": null,
+        "pass": true
+      },
+      "phases": {
+        "args": [
+          "-GENV=4",
+          "-GNSEEDS=2048"
+        ],
+        "cycles_max": 659,
+        "limit": null,
+        "pass": true
+      },
+      "slowest": {
+        "args": [
+          "-GENV=3"
+        ],
+        "cycles_max": 659,
+        "limit": null,
+        "pass": true
+      },
+      "upsets": {
+        "pass": true,
+        "script": "pysim.py",
+        "summary": {
+          "cycles": {
+            "total": 441
+          },
+          "faults": {
+            "bound": 659,
+            "corrupt": 0,
+            "detected": 336,
+            "flips": 384,
+            "hangs": 0,
+            "masked": 48,
+            "overdrawn": 0
+          },
+          "reads": {
+            "total": 3072
+          },
+          "runstats": {
+            "credit_errors": 0,
+            "gap_max": 19,
+            "lat_max": 20,
+            "max": 441,
+            "mean": 399.53,
+            "off_max": 19,
+            "out_max": 1,
+            "runs": 96
+          },
+          "writes": {
+            "total": 1536
+          }
+        }
+      }
+    },
+    "cycles": 441,
+    "cycles_max": 441,
+    "cycles_mean": 399.53,
+    "reads": 3072,
+    "runs": 96,
+    "writes": 1536
+  },
+  "transistors": {
+    "metrics": {
+      "register_bits": 501,
+      "transistors_heavy": 16148
+    },
+    "objectives": {
+      "area": "transistors_heavy",
+      "delay": "aig.aig_depth"
+    }
+  },
+  "worst_cycles": {
+    "kind": "observed",
+    "value": 659
+  }
+}

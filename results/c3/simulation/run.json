@@ -1,0 +1,35 @@
+{
+  "admitted": [
+    "agent:rtl-slot:5d275f6e94",
+    "agent:rtl-slot:f20e094e73",
+    "agent:rtl-slot:4d67e37155",
+    "agent:rtl-slot:d7434f21e0",
+    "agent:rtl-slot:b08afd452f",
+    "agent:rtl-slot:42fa29fb72",
+    "agent:rtl-slot:cea241d59d",
+    "agent:rtl-slot:23cb118397",
+    "agent:rtl-slot:8268d5613f",
+    "agent:rtl-slot:3910f0df52",
+    "agent:rtl-slot:401865c2fd",
+    "agent:rtl-slot:9911700790",
+    "agent:rtl-slot:590c651c54",
+    "agent:rtl-slot:2a60695a09",
+    "agent:rtl-slot:e611cc61ef",
+    "agent:rtl-slot:65b5024ae5"
+  ],
+  "agent_s": 7164.4,
+  "cost_usd": 23.0983,
+  "duration_s": 8228.8,
+  "method": "testbench",
+  "model": "proprietary LLM",
+  "resources": {
+    "cpus": 8.0,
+    "memory": "16g",
+    "wall_clock_min": 120.0
+  },
+  "rtlscout": "cf1af2a",
+  "run": "sim_c6c_proprietary_asap7_120m_20261115_0057",
+  "spec_key": "f8a2d18be6d2cb0dbcc41273486c5065c85db4e01a12774eb1e298ae97f3557a",
+  "spire": "1d9e470",
+  "stop_reason": "completed"
+}

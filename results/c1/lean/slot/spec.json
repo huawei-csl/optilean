@@ -1,0 +1,109 @@
+{
+  "class": "sequential",
+  "clock": {
+    "clk": "clk",
+    "rst": "rst"
+  },
+  "created": 1794671243,
+  "golden_sha": "ddf6c88de14c9f11f09a13d1ab1db9283c6400c27dadce89d45920cc618d5052",
+  "name": "accel_core",
+  "ports": [
+    {
+      "dir": "input",
+      "name": "clk",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "input",
+      "name": "rst",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "output",
+      "name": "rda_req",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "output",
+      "name": "rda_addr",
+      "signed": false,
+      "width": 4
+    },
+    {
+      "dir": "input",
+      "name": "rda_valid",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "input",
+      "name": "rda_data",
+      "signed": false,
+      "width": 16
+    },
+    {
+      "dir": "output",
+      "name": "rdw_req",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "output",
+      "name": "rdw_addr",
+      "signed": false,
+      "width": 4
+    },
+    {
+      "dir": "input",
+      "name": "rdw_valid",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "input",
+      "name": "rdw_data",
+      "signed": false,
+      "width": 16
+    },
+    {
+      "dir": "output",
+      "name": "wr_valid",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "output",
+      "name": "wr_addr",
+      "signed": false,
+      "width": 4
+    },
+    {
+      "dir": "output",
+      "name": "wr_data",
+      "signed": false,
+      "width": 44
+    },
+    {
+      "dir": "input",
+      "name": "wr_ready",
+      "signed": false,
+      "width": 1
+    },
+    {
+      "dir": "output",
+      "name": "done",
+      "signed": false,
+      "width": 1
+    }
+  ],
+  "registered_from": [
+    {
+      "at": 1794671243,
+      "name": "accel_core"
+    }
+  ],
+  "schema": 1
+}

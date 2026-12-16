@@ -1,0 +1,47 @@
+{
+  "author": "human",
+  "delay_limit": 546.94,
+  "frozen": 1794700685,
+  "keep_registers": false,
+  "method": "testbench",
+  "objective": "swacp",
+  "objective_constants": {
+    "area": {
+      "asap7": 259.32
+    },
+    "bound": 888,
+    "cap": 20,
+    "slope": 36
+  },
+  "python_checks": [],
+  "rtlscout_metric": {
+    "name": "area",
+    "target_delay": 500,
+    "technology": "asap7"
+  },
+  "schema": 1,
+  "sim_budget_s": 600.0,
+  "source": {
+    "files_sha": {
+      "description.md": "1a52cf3ebda76699aa3213dc3ad3380f3a23b823e73226a29100ef2737196ac5",
+      "tb.sv": "669f8b73c21d418f5402c8f5ce8e643505beb841c8dcafbde88befa771475b23",
+      "vectors.dat": "ce229a9ec452459e495c2942c48eee75539101786fe75814ae4666c0104ab4fc"
+    },
+    "folder": "contracts/c3_router",
+    "metadata_sha": "d7c845d4f2228bc847c27a009b5fa768432b19096fd27d8f017a402d7d6a3102"
+  },
+  "testbench_checks": [
+    {
+      "args": [
+        "-GNSEEDS=64"
+      ],
+      "name": "traffic"
+    },
+    {
+      "args": [
+        "-GCORES=1"
+      ],
+      "name": "array"
+    }
+  ]
+}

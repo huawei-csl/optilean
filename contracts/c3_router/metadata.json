@@ -1,0 +1,133 @@
+{
+  "name": "c6c_router",
+  "module_name": "noc_router",
+  "tb_module": "tb",
+  "language": "spirehdl",
+  "starting_point": "context/starting_point.py",
+  "cost_metric": "system_area_cycles_product",
+  "technology": "asap7",
+  "target_delay": 500,
+  "params": {
+    "rows": 4,
+    "cols": 4,
+    "a": 4,
+    "dw": 16,
+    "yw": 44,
+    "hop": 2
+  },
+  "harness": {
+    "kinds": 5,
+    "seeds": 4,
+    "cycles": 4000,
+    "seed": 1,
+    "d_bound": 20,
+    "array_runs": 4,
+    "cases": 64,
+    "core": "63b6b55d79"
+  },
+  "contract": {
+    "name": "C6",
+    "d_bound": 20,
+    "stage": 2,
+    "credit_limit": 2,
+    "starting_point_bound": 14
+  },
+  "rtlscout_metric": {
+    "name": "area",
+    "technology": "asap7",
+    "target_delay": 500
+  },
+  "cost": {
+    "core": "63b6b55d79",
+    "core_bound": 888,
+    "core_t1": 204,
+    "core_slope": 36,
+    "core_area": 259.32,
+    "core_t1_run": "c2_credit_bounded/tb.sv on the core with -GENV=0"
+  },
+  "lean": {
+    "dir": "lean/slot",
+    "frozen": [
+      "SpireSemantics.lean",
+      "Interface.lean",
+      "Spec.lean"
+    ],
+    "objective": "swacp",
+    "objective_constants": {
+      "bound": 888,
+      "slope": 36,
+      "cap": 20,
+      "area": {
+        "asap7": 259.32
+      }
+    },
+    "delay_limit": 546.94,
+    "spec": [
+      "RouterGrid.lean"
+    ],
+    "correct": "def Correct {\u03c3 : Type} (d_r : Nat) (m : Machine Inputs Outputs \u03c3) : Prop :=\n  d_r \u2264 20 \u2227 RouterGrid.Contract (d_r - 2) (d_r - 2) m",
+    "statement": "Spec.Correct <WORST_CYCLES> <Circuit>.machine",
+    "array_theorem": {
+      "dir": "lean/array",
+      "theorem": "ArrayInstance.slot_array : Spec.Correct d_r m \u2192 RouterArray.DoneWithin 888 (2 * d_r) m D63b6b55d79_Circuit.machine",
+      "core": "63b6b55d79",
+      "core_bound": 888
+    },
+    "testbench_checks": [
+      {
+        "name": "traffic",
+        "args": [
+          "-GNSEEDS=64"
+        ],
+        "max_cycles": "<WORST_CYCLES>"
+      },
+      {
+        "name": "array",
+        "args": [
+          "-GCORES=1"
+        ],
+        "max_cycles": "<WORST_CYCLES>"
+      }
+    ],
+    "starting_point_proof": {
+      "circuit": "GoldenCircuit.lean",
+      "file": "GoldenCircuitProof.lean",
+      "theorem": "GoldenCircuitProof.implements : Spec.Correct 14 GoldenCircuit.machine",
+      "parts": [
+        "RouterLines.lean",
+        "RouterProof.lean"
+      ],
+      "by": "RouterProof.golden_contract"
+    }
+  },
+  "sim": {
+    "objective": "swacp",
+    "objective_constants": {
+      "bound": 888,
+      "slope": 36,
+      "cap": 20,
+      "area": {
+        "asap7": 259.32
+      }
+    },
+    "delay_limit": 546.94,
+    "testbench_checks": [
+      {
+        "name": "traffic",
+        "args": [
+          "-GNSEEDS=64"
+        ]
+      },
+      {
+        "name": "array",
+        "args": [
+          "-GCORES=1"
+        ]
+      }
+    ]
+  },
+  "source": {
+    "origin": "own design: noc_router, the router of the array of accel_core tiles (proposal Sec. 15.4 and 21)",
+    "generator": "metadocuments/accel_contracts/gen_router.py"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "author": "human",
+  "delay_limit": 546.94,
+  "frozen": 1794700696,
+  "golden_proof_sha": "3e013bc38df48a09252c5e72ec20a971f83f9691c83af239d746ef0e9f764988",
+  "interface_sha": "e4d2a90da06f32c39000c996193e3a4641d719e5c9267d9eb7a117fe09929214",
+  "keep_registers": false,
+  "lake_budget_s": 1200.0,
+  "method": "lean",
+  "objective": "swacp",
+  "objective_constants": {
+    "area": {
+      "asap7": 259.32
+    },
+    "bound": 888,
+    "cap": 20,
+    "slope": 36
+  },
+  "rtlscout_metric": {
+    "name": "area",
+    "target_delay": 500,
+    "technology": "asap7"
+  },
+  "schema": 1,
+  "semantics_sha": "2f5d566e1a3a13c596c6871155c9bba972af95199018efaca1749b13e8836734",
+  "source": {
+    "files_sha": {
+      "description.md": "1a52cf3ebda76699aa3213dc3ad3380f3a23b823e73226a29100ef2737196ac5",
+      "tb.sv": "669f8b73c21d418f5402c8f5ce8e643505beb841c8dcafbde88befa771475b23",
+      "vectors.dat": "ce229a9ec452459e495c2942c48eee75539101786fe75814ae4666c0104ab4fc"
+    },
+    "folder": "contracts/c3_router",
+    "metadata_sha": "d7c845d4f2228bc847c27a009b5fa768432b19096fd27d8f017a402d7d6a3102"
+  },
+  "spec_sha": "a9bf0480a9714cdbb1a5b9e336fd72e2027f7f4a988edb57ecbf5dcaaf1c3304",
+  "state_addressing": false,
+  "statement": "Spec.Correct <WORST_CYCLES> <Circuit>.machine",
+  "structured_sha": "90e24cd97c3e584b88f009ea97d5b4333220f724ba35f5ce3d4d2d07c5466523",
+  "testbench_checks": [
+    {
+      "args": [
+        "-GNSEEDS=64"
+      ],
+      "max_cycles": "<WORST_CYCLES>",
+      "name": "traffic"
+    },
+    {
+      "args": [
+        "-GCORES=1"
+      ],
+      "max_cycles": "<WORST_CYCLES>",
+      "name": "array"
+    }
+  ],
+  "toolchain": "leanprover/lean4:v4.33.1"
+}

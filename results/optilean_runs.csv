@@ -1,0 +1,10 @@
+block,gate,db,design,cost_usd,admitted,violating,area_um2,delay_ps,register_bits,cycles_kind,cycles,objective,objective_value,adv_longest,adv_agent,flips,flips_masked,flips_violations
+C1,starting design,lean_c2c_proprietary_asap7_120m_20261114_1643,58d7842754,,,,1050.6930880893606,982.5714,314,proved,1000,warp,1032380978.5342864,,,,,
+C1,simulation,sim_c2c_proprietary_asap7_120m_20261114_1316,c6c5a82dad,27.649,12,7,166.03704522388796,204.5165,314,observed,948,warp,32191534.960835654,953,FAULT,,,
+C1,Lean,lean_c2c_proprietary_asap7_120m_20261114_1643,63b6b55d79,34.5161,8,0,259.3198711320355,546.9354,356,proved,888,warp,125946121.09164687,888,no fault found,,,
+C2,starting design,lean_c3_proprietary_asap7_120m_20261115_0057,d4621c44a7,,,,1239.9414828223598,991.9474,628,proved,1000,warp,1229956730.0377846,,,,,
+C2,simulation,sim_c3_proprietary_asap7_s2_120m_20261115_1801,291e795792,24.4715,8,1,312.3910852220746,385.9919,474,observed,659,warp,79462502.39990619,659,no fault found,15117964,3058425,0
+C2,Lean,lean_c3_proprietary_asap7_120m_20261115_0057,70518109ed,23.782,11,0,410.22288344017,478.1696,504,proved,1096,warp,214987098.84563425,1096,no fault found,4223016,0,0
+C3,starting design,lean_c6c_proprietary_asap7_120m_20261115_0057,f0db778f4d,,,,29.961901015784775,307.3414,22,proved,14,swacp,194397.43748260738,,,,,
+C3,simulation,sim_c6c_proprietary_asap7_120m_20261115_0057,65b5024ae5,23.0983,16,0,23.41547962469992,205.8475,24,observed,10,swacp,149284.33324184155,10,no fault found,,,
+C3,Lean,lean_c6c_proprietary_asap7_120m_20261115_0057,559b79b152,23.6325,9,0,26.31690004806231,243.1794,24,proved,10,swacp,150816.28322537692,10,no fault found,,,

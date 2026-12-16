@@ -1,0 +1,28 @@
+{
+  "created": 1794708199,
+  "design_key": "8b1a4d71c5f1604445d6d35f0911ff80e2b4f723478bcfd8c5b17c75afd95858",
+  "python_source": {
+    "entry": "design.py",
+    "kind": "elaborated",
+    "local_modules": []
+  },
+  "schema": 1,
+  "source": "agent:rtl-slot",
+  "struct_hash": "b1e10db25fb70fbb797215a49c26bec59cc72c334db39319fcec67086301d2a1",
+  "verification": {
+    "budget_s": 1200.0,
+    "declared": {
+      "WORST_CYCLES": 10
+    },
+    "depends_on": [
+      "Spec",
+      "GoldenCircuitProof",
+      "D8b1a4d71c5_Circuit",
+      "Std.Tactic.BVDecide"
+    ],
+    "method": "lean",
+    "proof": "lean/D8b1a4d71c5_Proof.lean",
+    "statement": "Spec.Correct 10 D8b1a4d71c5_Circuit.machine",
+    "verdict": "PASS"
+  }
+}

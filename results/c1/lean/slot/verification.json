@@ -1,0 +1,55 @@
+{
+  "author": "human",
+  "frozen": 1794671243,
+  "golden_proof_sha": "243ac54ec046d2a09b2a0b2984f20f8e92225f231dee1e7cd4763a6845a67e79",
+  "interface_sha": "e400681d14e144af7d84a3423812764cfe3937da78842046a4f26e239215ebcc",
+  "keep_registers": false,
+  "lake_budget_s": 1200.0,
+  "method": "lean",
+  "objective": "warp",
+  "rtlscout_metric": {
+    "name": "area",
+    "target_delay": 500,
+    "technology": "asap7"
+  },
+  "schema": 1,
+  "semantics_sha": "2f5d566e1a3a13c596c6871155c9bba972af95199018efaca1749b13e8836734",
+  "source": {
+    "files_sha": {
+      "description.md": "da6f75709139d83d77324f28df02bb750261f12c92c2610ab37f3155582bf729",
+      "tb.sv": "8b6f4bfc49845238a7360e2c87962ab6bb67bf61c037d31123c11a07fdd98d07",
+      "vectors.dat": "f8572fb1c8e92251b5ace6b5349d8bcaa9203f980b4da776907f9721c901cba8"
+    },
+    "folder": "contracts/c1_core",
+    "metadata_sha": "7597bcfa76fc6d043b0173534c98dd7769952770a3c7e02eb0846fd96990bcde"
+  },
+  "spec_sha": "0220ec23983bb3bd37680d491fb017b52fea881e0ab1f64dff1dfff1e8889f09",
+  "state_addressing": false,
+  "statement": "Spec.Correct <WORST_CYCLES> <Circuit>.machine",
+  "structured_sha": "90e24cd97c3e584b88f009ea97d5b4333220f724ba35f5ce3d4d2d07c5466523",
+  "testbench_checks": [
+    {
+      "args": [
+        "-GENV=2"
+      ],
+      "max_cycles": "<WORST_CYCLES>",
+      "name": "adversary"
+    },
+    {
+      "args": [
+        "-GENV=3"
+      ],
+      "max_cycles": "<WORST_CYCLES>",
+      "name": "slowest"
+    },
+    {
+      "args": [
+        "-GENV=4",
+        "-GNSEEDS=2048"
+      ],
+      "max_cycles": "<WORST_CYCLES>",
+      "name": "phases"
+    }
+  ],
+  "toolchain": "leanprover/lean4:v4.33.1"
+}

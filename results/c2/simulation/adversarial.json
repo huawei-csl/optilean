@@ -1,0 +1,146 @@
+{
+  "291e795792": {
+    "agent": "no fault found",
+    "data_cases": 20000,
+    "data_errors": 0,
+    "data_max": 659,
+    "flips": {
+      "flips": 15117964,
+      "masked": 3058425,
+      "violations": 0
+    },
+    "kind": "observed",
+    "recorded": 659,
+    "search_max": 659,
+    "search_runs": 1200000,
+    "sweep_configs": 7,
+    "sweep_error_lines": 0,
+    "sweep_max": 659
+  },
+  "29f668a3cf": {
+    "agent": "no fault found",
+    "data_cases": 20000,
+    "data_errors": 0,
+    "data_max": 659,
+    "flips": {
+      "flips": 15730486,
+      "masked": 2609112,
+      "violations": 0
+    },
+    "kind": "observed",
+    "recorded": 659,
+    "search_max": 659,
+    "search_runs": 1200000,
+    "sweep_configs": 7,
+    "sweep_error_lines": 0,
+    "sweep_max": 659
+  },
+  "2fcd232c0a": {
+    "agent": "no fault found",
+    "data_cases": 20000,
+    "data_errors": 0,
+    "data_max": 659,
+    "flips": {
+      "flips": 15117964,
+      "masked": 2545525,
+      "violations": 0
+    },
+    "kind": "observed",
+    "recorded": 659,
+    "search_max": 659,
+    "search_runs": 1200000,
+    "sweep_configs": 7,
+    "sweep_error_lines": 0,
+    "sweep_max": 659
+  },
+  "5b164161d9": {
+    "agent": "no fault found",
+    "data_cases": 20000,
+    "data_errors": 0,
+    "data_max": 650,
+    "flips": {
+      "flips": 13281109,
+      "masked": 677947,
+      "violations": 0
+    },
+    "kind": "observed",
+    "recorded": 650,
+    "search_max": 650,
+    "search_runs": 1200000,
+    "sweep_configs": 7,
+    "sweep_error_lines": 0,
+    "sweep_max": 650
+  },
+  "793f3a3cb5": {
+    "agent": "no fault found",
+    "data_cases": 20000,
+    "data_errors": 0,
+    "data_max": 651,
+    "flips": {
+      "flips": 15170730,
+      "masked": 971575,
+      "violations": 0
+    },
+    "kind": "observed",
+    "recorded": 651,
+    "search_max": 651,
+    "search_runs": 1200000,
+    "sweep_configs": 7,
+    "sweep_error_lines": 0,
+    "sweep_max": 651
+  },
+  "858902c2ac": {
+    "agent": "FAULT",
+    "data_cases": 20000,
+    "data_errors": 0,
+    "data_max": 659,
+    "flips": {
+      "flips": 15684116,
+      "masked": 2597313,
+      "violations": 40
+    },
+    "kind": "observed",
+    "recorded": 659,
+    "search_max": 659,
+    "search_runs": 1200000,
+    "sweep_configs": 7,
+    "sweep_error_lines": 0,
+    "sweep_max": 659
+  },
+  "becaced6be": {
+    "agent": "no fault found",
+    "data_cases": 20000,
+    "data_errors": 0,
+    "data_max": 659,
+    "flips": {
+      "flips": 15140650,
+      "masked": 2542792,
+      "violations": 0
+    },
+    "kind": "observed",
+    "recorded": 659,
+    "search_max": 659,
+    "search_runs": 1200000,
+    "sweep_configs": 7,
+    "sweep_error_lines": 0,
+    "sweep_max": 659
+  },
+  "d27fd1563f": {
+    "agent": "no fault found",
+    "data_cases": 20000,
+    "data_errors": 0,
+    "data_max": 659,
+    "flips": {
+      "flips": 15707800,
+      "masked": 2609536,
+      "violations": 0
+    },
+    "kind": "observed",
+    "recorded": 659,
+    "search_max": 659,
+    "search_runs": 1200000,
+    "sweep_configs": 7,
+    "sweep_error_lines": 0,
+    "sweep_max": 659
+  }
+}

@@ -1,0 +1,166 @@
+"""noc_router candidates: stop-and-wait reads with forward priority, time-slotted writes.
+
+Read channel (window 8 at the router's ports, 10 where the core sees it)
+    A router has at most ONE own request in flight per channel (stop-and-wait). A forwarded request always has
+    priority and is never stored; the router's own request goes out in the first cycle in which no request arrives
+    for forwarding and nothing of its own is in flight (the cycle the response arrives counts as free).  The request
+    is sent combinationally in the cycle it is issued if it can be.
+
+    Why the window is 8.  A tile at distance k sends at most once per 2k+2 cycles (the round trip).  So the stream a
+    tile at distance k sees for forwarding is, from each farther tile j, flits at least 2j+2 cycles apart, and they are
+    never delayed on the way:  k=3 sees none, k=2 runs of at most 1, k=1 at most 2, k=0 at most 3.  The head request
+    is eligible in the cycle it becomes the oldest outstanding one (its issue, or the previous response), waits at
+    most that run and takes 2k+2 cycles:  8, 7, 6, 5 cycles for k = 3, 2, 1, 0.
+
+    Storage: two waiting requests (C1 allows two outstanding and both can be blocked), kept in a 2-stage shift
+    register that shifts on every request; the count of waiting requests says where the oldest is.
+
+Write channel (ready every 4th cycle, stored within 4 cycles)
+    Fixed slots as in the starting point: a free-running period-4 phase, the same in all routers.  In the slot a
+    router sends an offered write, in the other cycles it forwards.  The flits of a row travel one link apart.
+"""
+from __future__ import annotations
+
+from spire import Component, UInt
+from spire.expr import Const, Register, cat, fit_width, mux
+
+from rt_common import MODULE, RouterCfg, io_record
+
+
+class Router(Component):
+    def __init__(self, cfg: RouterCfg = RouterCfg(), *, phase: str = "johnson", wmerge: str = "mux",
+                 qmerge: str = "mux", stray: bool = False, fifo: str = "shift", inv: tuple = (0, 0), hop_or: bool = False,
+                 cinv: tuple = (0, 0, 0), pinv: tuple = (0, 0), enc: str = "a"):
+        self.cfg = cfg
+        self.fifo, self.inv, self.hop_or = fifo, inv, hop_or
+        self.cinv, self.pinv, self.enc = cinv, pinv, enc
+        self.phase, self.wmerge, self.qmerge, self.stray = phase, wmerge, qmerge, stray
+        self.io = io_record(cfg)
+        self.elaborate()
+
+    def read_channel(self, p: str):
+        c, io = self.cfg, self.io
+        port = lambda name: getattr(io, name)
+        core = f"c_rd{'a' if p == 'x' else 'w'}"
+
+        def drive(name: str, value) -> None:
+            out = port(name)
+            out <<= value
+
+        c_req, c_addr = port(f"{core}_req") == 1, port(f"{core}_addr")
+        qi_v, qi_h, qi_a = port(f"{p}q_i_valid") == 1, port(f"{p}q_i_hop"), port(f"{p}q_i_addr")
+        ri_v, ri_h, ri_d = port(f"{p}r_i_valid") == 1, port(f"{p}r_i_hop"), port(f"{p}r_i_data")
+
+        r0 = Register(UInt(c.a), init=0, name=f"{p}_f0")      # the older of two waiting requests
+        r1 = Register(UInt(c.a), init=0, name=f"{p}_f1")      # the latest request
+        f0 = ~r0 if self.inv[0] else r0                       # (a register may hold the complement of the address)
+        f1 = ~r1 if self.inv[1] else r1
+        # control state (a register may hold the complement of its value; all values are 0 after reset)
+        rw1 = Register(UInt(1), init=self.cinv[1], name=f"{p}_w1")       # w1: at least one request waits
+        rw2 = Register(UInt(1), init=self.cinv[2], name=f"{p}_w2")       # w2: two wait
+        rbusy = Register(UInt(1), init=self.cinv[0], name=f"{p}_busy")   # busy: an own request is in flight
+        busy = ~rbusy if self.cinv[0] else rbusy
+        s1 = ~rw1 if self.cinv[1] else rw1
+        s2 = ~rw2 if self.cinv[2] else rw2
+        if self.enc == "a":
+            w1, w2 = s1, s2
+        else:                                                 # s1: exactly one waits, s2: two wait
+            w1, w2 = s1 | s2, s2
+
+        h0, h1 = ri_h[0], ri_h[1]
+        hz = ~(h0 | h1)
+        mine = ri_v & hz
+        drive(f"{core}_valid", mine)
+        drive(f"{core}_data", ri_d)
+        if self.stray:
+            # a response is forwarded even when it is this tile's own: with its tag wrapped to 3 it would be taken
+            # four tiles further on, and a line has four tiles, so it leaves the line untaken
+            drive(f"{p}r_o_valid", port(f"{p}r_i_valid"))
+        else:
+            drive(f"{p}r_o_valid", ri_v & ~hz)
+        drive(f"{p}r_o_hop", cat(~h0, ~(h1 ^ h0)))            # hop - 1
+        drive(f"{p}r_o_data", ri_d)
+
+        free = ~busy | mine                                   # nothing in flight after this cycle's response
+        have = w1 | c_req
+        ok = free & have                                      # an own request could go
+        send = ok & ~qi_v
+        if self.fifo == "old0":
+            own = mux(w1, f0, c_addr)
+        else:
+            own = mux(w2, f0, mux(w1, f1, c_addr))
+        drive(f"{p}q_o_valid", qi_v | ok)
+        if self.qmerge == "mux":
+            drive(f"{p}q_o_hop", mux(qi_v, cat(~qi_h[0], qi_h[1] ^ qi_h[0]), Const(0, UInt(c.hop))))
+            drive(f"{p}q_o_addr", mux(qi_v, qi_a, own))
+        elif self.qmerge == "or":
+            # a flit that arrives for forwarding has a tag of at most 2 (the line has 4 tiles): + 1 without a carry XOR
+            hi = (qi_h[1] | qi_h[0]) if self.hop_or else (qi_h[1] ^ qi_h[0])
+            drive(f"{p}q_o_hop", cat(qi_v & ~qi_h[0], hi))
+            drive(f"{p}q_o_addr", qi_a | mux(send, own, Const(0, UInt(c.a))))
+        elif self.qmerge == "hot":
+            z = Const(0, UInt(c.a))
+            drive(f"{p}q_o_hop", cat(qi_v & ~qi_h[0], qi_h[1] ^ qi_h[0]))
+            drive(f"{p}q_o_addr", qi_a | mux(send & w2, f0, z) | mux(send & w1 & ~w2, f1, z) | mux(send & ~w1, c_addr, z))
+        else:
+            raise ValueError(self.qmerge)
+
+        x = w2 | (w1 & c_req)
+        if self.fifo == "old0":
+            # f0 holds the oldest waiting request, f1 the one behind it
+            r0 <<= mux(send, mux(w2, f1, c_addr), mux(w1, f0, c_addr))
+            r1 <<= mux(c_req, c_addr, f1)
+        else:
+            r1 <<= mux(c_req, ~c_addr if self.inv[1] else c_addr, r1)
+            r0 <<= mux(c_req, ~f1 if self.inv[0] else f1, r0)
+        n2 = ~send & x
+        if self.enc == "a":
+            n1 = x | (~send & have)
+        else:
+            n1 = (~w1 & c_req & ~send) | (s1 & ~(c_req ^ send)) | (w2 & send)
+        nb = ~free | send
+        rw2 <<= ~n2 if self.cinv[2] else n2
+        rw1 <<= ~n1 if self.cinv[1] else n1
+        rbusy <<= ~nb if self.cinv[0] else nb
+
+    def elaborate(self):
+        c, io = self.cfg, self.io
+        if self.phase == "johnson":
+            # Johnson counter (a, b): 00 01 11 10 ...; either register may hold the complement
+            ra = Register(UInt(1), init=self.pinv[0], name="pa")
+            rb = Register(UInt(1), init=self.pinv[1], name="pb")
+            pa = ~ra if self.pinv[0] else ra
+            pb = ~rb if self.pinv[1] else rb
+            ra <<= pb if self.pinv[0] else ~pb
+            rb <<= ~pa if self.pinv[1] else pa
+            slot = ~pa & ~pb
+        else:
+            ph = Register(UInt(2), init=0, name="ph")
+            ph <<= fit_width(ph + 1, UInt(2))
+            slot = ph == 0
+
+        self.read_channel("x")
+        self.read_channel("w")
+
+        io.c_wr_ready <<= slot
+        if self.wmerge == "mux":
+            io.yw_o_valid <<= mux(slot, io.c_wr_valid, io.yw_i_valid)
+            io.yw_o_hop <<= mux(slot, Const(0, UInt(c.hop)), cat(~io.yw_i_hop[0], io.yw_i_hop[1] ^ io.yw_i_hop[0]))
+            io.yw_o_addr <<= mux(slot, io.c_wr_addr, io.yw_i_addr)
+            io.yw_o_data <<= mux(slot, io.c_wr_data, io.yw_i_data)
+        elif self.wmerge == "or":
+            # every flit that is not valid is 0 in all its bits (inputs at the end of a line and link registers after
+            # reset are 0, and this router keeps it so): merging is an OR
+            take = slot & (io.c_wr_valid == 1)
+            z = lambda w: Const(0, UInt(w))
+            io.yw_o_valid <<= take | (io.yw_i_valid == 1)
+            hi = (io.yw_i_hop[1] | io.yw_i_hop[0]) if self.hop_or else (io.yw_i_hop[1] ^ io.yw_i_hop[0])
+            io.yw_o_hop <<= cat((io.yw_i_valid == 1) & ~io.yw_i_hop[0], hi)
+            io.yw_o_addr <<= io.yw_i_addr | mux(take, io.c_wr_addr, z(c.a))
+            io.yw_o_data <<= io.yw_i_data | mux(take, io.c_wr_data, z(c.yw))
+        else:
+            raise ValueError(self.wmerge)
+
+
+def build_variant(**kw):
+    return Router(RouterCfg(), **kw).to_netlist(MODULE, with_clock=True, with_reset=True)

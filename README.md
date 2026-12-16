@@ -2,36 +2,223 @@
   <img src="assets/optilean_logo.png" alt="OptiLean. Smaller by design. Correct by proof." width="640">
 </p>
 
-This repository will host the code of the paper
+Code and selected experiments for the paper
 
 > **[OptiLean: Trusted and Scalable Agentic Hardware Optimization under Formal
 > Specifications](https://arxiv.org/abs/2612.16515)**<br>
 > Felix Arnold, Giulio Girelli, Ryan Amaudruz, Renzo Andri, Lukas Cavigelli<br>
 > Huawei Switzerland
 
-## Try it in the browser
+## Browser simulator
 
-The [OptiLean Array Simulator](https://huawei-csl.github.io/optilean/) runs cores and routers of the paper's
-compute-array case study in a 4 × 4 array. Pick a core and a router, run the array, and compare the completion times
-with the bounds that the Lean proofs give. The page is a single file that is generated from the designs' netlists and
-runs entirely in the browser.
+The [OptiLean Array Simulator](https://huawei-csl.github.io/optilean/) models the
+4 × 4 compute array from the paper. For each combination of core and router,
+it shows the measured completion time alongside any applicable bounds proved in Lean.
 
-## Coming Soon…
+The simulator runs entirely in the browser. `make simulator` uses the local
+[Docker image](#building-the-image-from-source) to generate the standalone page
+`build/simulator/index.html` from the designs' netlists.
 
-The code is being prepared for release. Watch the repository to be notified when it arrives.
+The [generator](experiments/simulator/build_page.py) translates eight cores and
+six routers from Spire to JavaScript. Five designs come from `results/` and the
+other nine are [simulator inputs](experiments/simulator/designs/). The
+[catalog](experiments/simulator/catalog.json) records the published measurements,
+proof bounds and comparison results. The build checks that the generated models,
+array harness and catalog still match that record. It does not rerun Lean or
+Verilator.
 
 ## What OptiLean is
 
-LLM agents can optimize digital hardware rapidly, but their designs may exploit gaps in validation and violate
-specifications. OptiLean is an optimization loop with a trusted verification gate: an agent proposes an implementation
-and a [Lean](https://lean-lang.org) proof, the gate translates the design to Lean, checks the proof against a fixed
-specification, and admits only verified candidates.
+LLM agents can optimize digital hardware rapidly, but their designs may exploit gaps
+in validation and violate specifications. In OptiLean, an agent proposes an
+implementation and a [Lean](https://lean-lang.org) proof. A trusted verification
+gate translates the design to Lean, checks the proof against a fixed specification
+and admits only verified candidates.
 
 To scale verification, OptiLean extends a Python-based RTL language with functional combinators for structured proofs
 and introduces hierarchical contract composition. In a compute-array case study, area and completion time improve
 while functionality and a bound on the worst-case completion time are formally verified.
 
-## How to cite
+## Reproducing the single-run optimization results
+
+For each of C1, C2 and C3, the paper compares one optimization run with
+the simulation gate and one with the Lean proof gate (Table IV).
+
+The experiments require Linux x86-64, Docker and GNU Make. All commands are relative to the repository root.
+
+The Make variable `IMAGE` selects the local Docker image and defaults to
+`rtlscout:optilean`. Offline targets never pull an image.
+
+```sh
+make check
+make counterexample
+```
+
+`make check` compares all four generated contracts against their sources, validates
+the six archived runs and recomputes the winners, scores and violation counts.
+It writes `build/optilean_runs.csv` and `build/optilean_runs.tex` and compares
+both files byte-for-byte with the copies in `results/`.
+
+`make counterexample` runs the C1 simulation winner in Verilator and checks
+that it finishes in **953 cycles** under a valid traffic pattern. Its admission
+tests recorded 948 cycles. Neither command requires a model or an API key.
+
+### Building the image from source
+
+Git submodules pin the versions of RTLScout and Spire used by this branch.
+These versions and the Docker image are being prepared locally. The pinned
+versions are not yet available from GitHub.
+
+With both dependencies checked out, `make image` builds the image from the
+[Dockerfile](deps/rtlscout/.devcontainer/Dockerfile.optilean). The build requires
+network access.
+
+### Experiments
+
+| Command | Description |
+|---|---|
+| `make table` | Recomputes the winners, scores and violation counts from archived evidence |
+| `make array-proofs` | Checks the C3 and C4 composition theorems and their instances with the stored cores |
+| `make db` | Restores two Spire Design DBs with all 70 archived entries |
+| `make evaluate` | Runs `spire db verify` and `spire db cost` on the six winners under the original policies |
+| `make verify` | Replays the six winners, with strict checking for the three Lean submissions |
+| `make verify DESIGN=starting` | Checks the starting designs for C1–C4 and replays the six archived starting entries |
+| `make measure` | Synthesizes and measures the winners' archived Verilog on ASAP7 |
+| `make counterexamples` | Replays all seven C1 timing witnesses and 40 C2 upset witnesses |
+| `make check-contracts` | Regenerates the contracts in a temporary directory and reports differences |
+| `make contracts` | Writes the four generated contract folders from the editable sources |
+
+Replays and measurements can be filtered by contract (`CONTRACT=c1|c2|c3`),
+gate (`GATE=simulation|lean`) and design (`DESIGN=best|starting|all`).
+`DESIGN` also accepts a ten-character design ID.
+
+```sh
+make verify CONTRACT=c1 GATE=lean DESIGN=63b6b55d79
+make verify CONTRACT=c2 GATE=simulation DESIGN=858902c2ac
+make measure CONTRACT=c3 DESIGN=all
+make verify DESIGN=all JOBS=2
+```
+
+`make verify DESIGN=all` includes all 64 submissions and the starting designs.
+Each archived design gets a fresh process and a temporary database. A full replay
+can take hours. Parallel jobs trade additional RAM and CPU for time.
+
+For `DESIGN=starting` or `all`, Lean verification also checks the current C1–C4
+contracts in a dry run of Spire's freeze step. Spire translates each starting design
+from Python to Lean. It checks the proofs for the three archived Lean starting
+designs separately against their frozen circuits. C4 has no archived run, so
+`make verify CONTRACT=c4 DESIGN=starting` checks only its starting design.
+
+The original Lean runs used Lean 4.33.1. Strict replay uses Lean 4.36.0 and
+adapts two simplification steps in temporary copies of the archived core proofs.
+Spire compares each theorem with its expected statement, replays the export
+through the Lean kernel and independently rechecks every `bv_decide` certificate.
+`make array-proofs` uses the same checker with [explicit array statements](experiments/array_proofs/).
+
+The [archive guide](results/README.md) describes the original verification policy. These offline
+commands execute the bundled sources in a disposable container with networking
+disabled. They assume a trusted copy of this repository.
+
+### The Design DB
+
+```sh
+make db
+make evaluate CONTRACT=c2 GATE=lean DESIGN=70518109ed
+```
+
+The two gates use the same contract keys with different verification policies.
+`make db` restores the slots `c1`, `c2` and `c3` separately under `build/db/lean`
+and `build/db/simulation`. It copies the archived designs without re-admitting
+them and reuses existing databases.
+
+With Spire installed, `spire db ls --db build/db/lean` lists the Lean slots and
+`spire db show c2 --db build/db/lean` shows the details of the C2 slot.
+
+`make evaluate` creates missing databases automatically and mounts them read-only.
+It checks the selected Spire source and any submitted proof under the original
+policy (Lean 4.33.1 for Lean runs), then reports area, delay, cycles and cost.
+`DESIGN=starting` selects the six archived starting designs. `DESIGN=all` covers
+those designs and all 64 submissions.
+
+The same checks are available directly in Spire. With `--design`, both commands
+execute the stored Python source and check the resulting design ID. For Lean
+submissions, `verify` also loads the stored proof. `--golden` selects the slot's
+frozen starting design.
+
+```sh
+spire db verify --db build/db/lean --slot c2 --design 70518109ed
+spire db cost   --db build/db/lean --slot c2 --design 70518109ed
+spire db verify --db build/db/lean --slot c2 --golden
+spire db cost   --db build/db/lean --slot c2 --golden
+```
+
+`make verify` repeats admission with strict checks for Lean proofs and
+compares the results with the archive.
+
+## Contracts and results
+
+| Paper | Contract | Results |
+|---|---|---|
+| C1 | [Matrix-multiply core](contracts/c1_core/description.md) | [Simulation](results/c1/simulation) · [Lean](results/c1/lean) |
+| C2 | [Core with register upsets](contracts/c2_core_upset/description.md) | [Simulation](results/c2/simulation) · [Lean](results/c2/lean) |
+| C3 | [Router service window](contracts/c3_router/description.md) | [Simulation](results/c3/simulation) · [Lean](results/c3/lean) |
+| C4 | [Array with recovery](contracts/c4_array_upset/description.md) | [Array theorem](contracts/c4_array_upset/lean/array/ArrayInstance.lean) |
+
+The [generators](contracts/README.md) assemble the testbenches, starting
+designs, specifications and proofs. The [counterexample witnesses](experiments/counterexample/README.md)
+reproduce the reported violations. The [results archive](results/README.md)
+includes intermediate designs from all six runs and excludes later optimization
+generations.
+
+## New optimization runs
+
+In a live Lean run, the host starts four Docker containers from the same image.
+Each container has a separate role. The agent receives a disposable database.
+Only the judge admits designs into the real run database.
+
+| Role | Responsibility |
+|---|---|
+| Agent | Proposes implementations and proofs with basic provisional checks |
+| Elaborator | Runs the submitted Python in isolation and returns Spire IR as JSON |
+| Builder | Compiles and exports the submitted Lean proof in isolation |
+| Judge | Checks the statement, proof export and certificates, measures the design and admits it if it passes |
+
+`make freeze` prepares a fresh slot offline without a model provider. It requires
+Docker and Python 3.12 or newer on the host. Each invocation creates a directory
+under `build/runs/` and leaves the archive untouched.
+
+```sh
+make freeze CONTRACT=c1 GATE=lean
+```
+
+A live optimization runs on the Docker host and requires the pinned Python
+packages and a model provider credential in the host environment. Provider
+charges may apply.
+
+`make optimize` creates its own fresh slot. The launcher first checks that the
+image's RTLScout and Spire Python sources match the local submodules, then
+selects that image by ID for all four roles.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install ./deps/rtlscout/deps/spire-hdl ./deps/rtlscout
+make optimize CONTRACT=c1 GATE=lean MODEL=provider:model MINUTES=10
+```
+
+`MODEL=provider:model` identifies a provider and model supported by RTLScout.
+`GATE=lean` selects proof-based admission and `GATE=simulation` selects testbench
+admission.
+
+The paper used a 120-minute agent budget, eight CPUs and 16 GB per agent.
+The default agent budget is ten minutes. Promotion can extend the total wall time.
+New runs can produce different designs.
+
+The launcher prints the path to the run directory. Within it, `db/` contains the
+database and `work/` contains the agent session. Both directories are for local
+use and are excluded from version control.
+
+## Citation
 
 ```bibtex
 @misc{arnold2026optilean,
@@ -51,3 +238,7 @@ while functionality and a bound on the worst-case completion time are formally v
 - [RTLScout](https://arxiv.org/abs/2606.06530), joint agentic code and synthesis optimization for digital circuits.
 - [Beyond Equivalence](https://arxiv.org/abs/2612.01783), task-level verification for architectural optimizations
   by LLM agents.
+
+## License
+
+The OptiLean software is released under the [BSD-3-Clause-Clear license](LICENSE).

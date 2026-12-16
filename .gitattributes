@@ -1,0 +1,5 @@
+# Frozen data and reference output bytes participate in replay and hash checks.
+results/** -text
+contracts/** text eol=lf
+experiments/** text eol=lf
+experiments/simulator/fonts/*.woff2 binary !eol

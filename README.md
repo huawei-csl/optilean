@@ -16,7 +16,7 @@ The [OptiLean Array Simulator](https://huawei-csl.github.io/optilean/) models th
 it shows the measured completion time alongside any applicable bounds proved in Lean.
 
 The simulator runs entirely in the browser. `make simulator` uses the local
-[Docker image](#building-the-image-from-source) to generate the standalone page
+[Docker image](#docker-image) to generate the standalone page
 `build/simulator/index.html` from the designs' netlists.
 
 The [generator](experiments/simulator/build_page.py) translates eight cores and
@@ -46,10 +46,12 @@ the simulation gate and one with the Lean proof gate (Table IV).
 
 The experiments require Linux x86-64, Docker and GNU Make. All commands are relative to the repository root.
 
-The Make variable `IMAGE` selects the local Docker image and defaults to
-`rtlscout:optilean`. Offline targets never pull an image.
+A fresh checkout with the prebuilt image is enough to reproduce the results.
 
 ```sh
+git clone --recurse-submodules https://github.com/huawei-csl/optilean.git
+cd optilean
+make pull
 make check
 make counterexample
 ```
@@ -63,15 +65,19 @@ both files byte-for-byte with the copies in `results/`.
 that it finishes in **953 cycles** under a valid traffic pattern. Its admission
 tests recorded 948 cycles. Neither command requires a model or an API key.
 
-### Building the image from source
+### Docker image
 
-Git submodules pin the versions of RTLScout and Spire used by this branch.
-These versions and the Docker image are being prepared locally. The pinned
-versions are not yet available from GitHub.
+`make pull` downloads `ghcr.io/huawei-csl/rtlscout:optilean-v1` and tags it
+locally as `rtlscout:optilean`. The image includes the EDA tools, Lean,
+RTLScout and Spire.
 
-With both dependencies checked out, `make image` builds the image from the
-[Dockerfile](deps/rtlscout/.devcontainer/Dockerfile.optilean). The build requires
-network access.
+Alternatively, `make image` builds the same local tag from the
+[Dockerfile](deps/rtlscout/.devcontainer/Dockerfile.optilean) and the pinned
+RTLScout and Spire submodules. An existing checkout can fetch these with
+`git submodule update --init --recursive`.
+
+Both setup options require network access. Offline targets never pull an
+image. The Make variable `IMAGE` selects a different local tag if needed.
 
 ### Experiments
 

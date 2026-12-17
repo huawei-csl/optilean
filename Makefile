@@ -1,4 +1,5 @@
 IMAGE ?= rtlscout:optilean
+PREBUILT := ghcr.io/huawei-csl/rtlscout:optilean-v1
 PYTHON ?= python3
 JOBS ?= 1
 DESIGN ?= best
@@ -17,9 +18,11 @@ SELECT = $(if $(CONTRACT),--contract $(CONTRACT)) $(if $(GATE),--gate $(GATE))
 REPLAY = $(SELECT) --design $(DESIGN) --jobs $(JOBS)
 PREPARE = $(PYTHON) -m experiments.optimize --image "$(IMAGE)" $(SELECT)
 
-.PHONY: help image contracts check-contracts check table array-proofs db evaluate verify measure \
+.PHONY: help pull image contracts check-contracts check table array-proofs db evaluate verify measure \
 	counterexample counterexamples simulator freeze optimize
 help:
+	@echo 'make pull               Download the prebuilt OptiLean image'
+	@echo 'make image              Build the image from the pinned sources'
 	@echo 'make check              Check the archive and generators, reproduce Table IV'
 	@echo 'make simulator          Generate the standalone browser simulator in build/simulator/'
 	@echo 'make array-proofs       Check the C3 and C4 array theorems'
@@ -33,6 +36,10 @@ help:
 	@echo 'make freeze             Create a new slot offline in build/runs/'
 	@echo 'make optimize MODEL=... Start a live optimization from the host'
 	@echo 'Options: CONTRACT=c1|c2|c3 GATE=lean|simulation DESIGN=best|starting|all|<id> JOBS=1'
+
+pull:
+	docker pull "$(PREBUILT)"
+	docker tag "$(PREBUILT)" "$(IMAGE)"
 
 image:
 	docker build -f deps/rtlscout/.devcontainer/Dockerfile.optilean -t "$(IMAGE)" deps/rtlscout

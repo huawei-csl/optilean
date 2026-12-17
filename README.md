@@ -241,8 +241,8 @@ use and are excluded from version control.
 ## Related projects
 
 - [Spire HDL](https://github.com/huawei-csl/spire-hdl), the Python hardware description language OptiLean builds on.
-- [RTLScout](https://arxiv.org/abs/2606.06530), joint agentic code and synthesis optimization for digital circuits.
-- [Beyond Equivalence](https://arxiv.org/abs/2612.01783), task-level verification for architectural optimizations
+- [RTLScout](https://github.com/huawei-csl/rtlscout), joint agentic code and synthesis optimization for digital circuits.
+- [Beyond Equivalence](https://github.com/huawei-csl/task-level-optimization), task-level verification for architectural optimizations
   by LLM agents.
 
 ## License

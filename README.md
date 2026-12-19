@@ -176,34 +176,14 @@ reproduce the reported violations. The [results archive](results/README.md)
 includes intermediate designs from all six runs and excludes later optimization
 generations.
 
-## New optimization runs
+## Running an optimization
 
-In a live Lean run, the host starts four Docker containers from the same image.
-Each container has a separate role. The agent receives a disposable database.
-Only the judge admits designs into the real run database.
+In this example, an agent optimizes the C1 matrix-multiply core and submits
+a Lean proof for each candidate design.
 
-| Role | Responsibility |
-|---|---|
-| Agent | Proposes implementations and proofs with basic provisional checks |
-| Elaborator | Runs the submitted Python in isolation and returns Spire IR as JSON |
-| Builder | Compiles and exports the submitted Lean proof in isolation |
-| Judge | Checks the statement, proof export and certificates, measures the design and admits it if it passes |
-
-`make freeze` prepares a fresh slot offline without a model provider. It requires
-Docker and Python 3.12 or newer on the host. Each invocation creates a directory
-under `build/runs/` and leaves the archive untouched.
-
-```sh
-make freeze CONTRACT=c1 GATE=lean
-```
-
-A live optimization runs on the Docker host and requires the pinned Python
-packages and a model provider credential in the host environment. Provider
-charges may apply.
-
-`make optimize` creates its own fresh slot. The launcher first checks that the
-image's RTLScout and Spire Python sources match the local submodules, then
-selects that image by ID for all four roles.
+A live run requires the [Docker image](#docker-image), Python 3.12 or newer,
+the pinned RTLScout and Spire packages, and a model provider credential on
+the host. Provider charges may apply.
 
 ```sh
 python3 -m venv .venv
@@ -216,13 +196,48 @@ make optimize CONTRACT=c1 GATE=lean MODEL=provider:model MINUTES=10
 `GATE=lean` selects proof-based admission and `GATE=simulation` selects testbench
 admission.
 
-The paper used a 120-minute agent budget, eight CPUs and 16 GB per agent.
-The default agent budget is ten minutes. Promotion can extend the total wall time.
-New runs can produce different designs.
+The default agent budget is ten minutes. Verifying candidates after the agent
+finishes can extend the total run time. The paper used a 120-minute agent
+budget, eight CPUs and 16 GB per agent. Designs can vary between runs.
 
-The launcher prints the path to the run directory. Within it, `db/` contains the
-database and `work/` contains the agent session. Both directories are for local
-use and are excluded from version control.
+The launcher prints the run directory under `build/runs/`. Within it, `db/`
+contains the design database and `work/` contains the agent session. Both
+directories are excluded from version control.
+
+### Preparing a slot offline
+
+`make freeze` sets up the contract and starting design without contacting a
+model provider. It requires Docker and Python 3.12 or newer on the host.
+
+```sh
+make freeze CONTRACT=c1 GATE=lean
+```
+
+Each invocation creates a separate run directory and leaves the archive
+untouched. This step is optional because `make optimize` prepares its own slot.
+
+### Verification and isolation
+
+For Lean runs, the agent uses `basic` checks for feedback while it explores
+designs in a temporary copy of the database. After the agent finishes, the
+judge applies `strict` checks to each candidate before admission. Only the
+judge can add designs to the run database.
+
+Before the run, the launcher checks that the image's RTLScout and Spire
+Python sources match the local submodules. The host uses that image ID
+to start containers on demand for four roles.
+
+| Role | Proof check | Responsibility |
+|---|---|---|
+| Agent | `basic` | Proposes designs, compiles proofs and checks that each theorem matches the expected statement and uses only allowed axioms. |
+| Elaborator | — | Runs the submitted Python in isolation and returns Spire IR as JSON. |
+| Judge | `strict` | Independently checks the exported proof against the frozen contract, measures the design and decides admission. |
+| Builder | — | Compiles and exports the submitted proof in isolation at the judge's request. |
+
+For each submitted design, the elaborator finishes before the judge starts.
+If the judge requests a proof build, the host starts a separate builder
+while the judge stays active. The judge then replays the exported proof
+in the Lean kernel and verifies any SAT certificates.
 
 ## Citation
 

@@ -35,6 +35,10 @@ implementation and a [Lean](https://lean-lang.org) proof. A trusted verification
 gate translates the design to Lean, checks the proof against a fixed specification
 and admits only verified candidates.
 
+OptiLean uses [Spire's Design DB](#spire-design-db) to manage specifications
+and verification policies and to store admitted designs with their proofs
+and measurements.
+
 To scale verification, OptiLean extends a Python-based RTL language with functional combinators for structured proofs
 and introduces hierarchical contract composition. In a compute-array case study, area and completion time improve
 while functionality and a bound on the worst-case completion time are formally verified.
@@ -125,7 +129,10 @@ The [archive guide](results/README.md) describes the original verification polic
 commands execute the bundled sources in a disposable container with networking
 disabled. They assume a trusted copy of this repository.
 
-### The Design DB
+### Spire Design DB
+
+In [Spire's Design DB](https://github.com/huawei-csl/spire-hdl/blob/main/docs/README_design_db.md),
+a *slot* groups designs that share a specification and a verification policy.
 
 ```sh
 make db

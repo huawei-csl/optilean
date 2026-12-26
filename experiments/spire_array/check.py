@@ -9,9 +9,9 @@ work = root / "build/check"
 work.mkdir(parents=True, exist_ok=True)
 sources = [PROOF / "slot" / f"{m}.lean" for m in ("Interface", "Spec", "SpireSemantics")]
 sources += [PROOF / "array" / f"{m}.lean" for m in ("ArrayCompose", "CoreSpec", "CoreInterface", "AccelCredit")]
-sources += [root / "build/ArrayIO.lean", root / "build/Kernel.lean", root / "Claim.lean"]
-evidence = check_proof(solution=root, solution_module="Proof", theorem="fullArray", statement="ArrayProof.Claim",
-                       circuit_module="Claim", challenge_files={p.name: p.read_text() for p in sources},
+sources += [root / "build/ArrayIO.lean", root / "build/Kernel.lean", root / "ArraySpec.lean"]
+evidence = check_proof(solution=root, solution_module="ArrayProof", theorem="fullArray", statement="ArraySpec.Claim",
+                       circuit_module="ArraySpec", challenge_files={p.name: p.read_text() for p in sources},
                        workdir=work, toolchain=(root / "lean-toolchain").read_text().strip(),
                        build_budget_s=1200, sandbox=False)
 (work / "report.txt").write_text(evidence["log"])

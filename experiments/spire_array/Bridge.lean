@@ -1,6 +1,6 @@
 import Layout
 
-open SpireSemantics RouterArray RouterGrid
+open SpireSemantics RouterArray RouterGrid ArraySpec
 namespace ArrayProof
 
 set_option maxHeartbeats 0

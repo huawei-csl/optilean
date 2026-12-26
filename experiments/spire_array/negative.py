@@ -11,7 +11,7 @@ regs = {s.name: s for s in ir._internals_of(("reg",))}
 a, b = regs["xr_data_0_0"], regs["xr_data_1_0"]
 a._driver, b._driver = b._driver, a._driver
 source = ir.to_lean(options=LeanExportOptions(namespace="RTL", interface_module="ArrayIO"))
-parts = [source, *((root / p).read_text() for p in ("Claim.lean", "build/Layout.lean", "Bridge.lean"))]
+parts = [source, *((root / p).read_text() for p in ("ArraySpec.lean", "build/Layout.lean", "Bridge.lean"))]
 body = "\n".join(line for part in parts for line in part.splitlines() if not line.startswith("import "))
 test = Path("build/Swapped.lean")
 (root / test).write_text("import ArrayInstance\nimport ArrayIO\n" + body.replace("@[ext] structure", "structure") + "\n")

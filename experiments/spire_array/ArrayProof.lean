@@ -1,6 +1,6 @@
 import Bridge
 
-open RouterArray
+open RouterArray ArraySpec
 namespace ArrayProof
 
 abbrev model (X W : Matrices) := RouterArray.run R C X W
@@ -102,5 +102,5 @@ theorem array_bound (X W : Matrices) (r c : Fin 4) :
 
 end ArrayProof
 
-theorem fullArray : ArrayProof.Claim :=
+theorem fullArray : ArraySpec.Claim :=
   ⟨ArrayProof.output_independent, fun X W r c => ⟨ArrayProof.matmul X W r c, ArrayProof.array_bound X W r c⟩⟩

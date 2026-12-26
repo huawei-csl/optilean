@@ -8,7 +8,7 @@ def record(fields):
 
 
 def generate():
-    text = """import Claim
+    text = """import ArraySpec
 import ArrayInstance
 
 open RouterArray

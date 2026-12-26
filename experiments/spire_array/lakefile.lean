@@ -17,4 +17,4 @@ lean_lib Generated where
 
 @[default_target]
 lean_lib Refinement where
-  roots := #[`Claim, `Bridge, `Proof]
+  roots := #[`ArraySpec, `Bridge, `ArrayProof]

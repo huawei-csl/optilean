@@ -4,7 +4,7 @@ import ArrayCompose
 /- The statement depends on the generated machine and the published memory and
    matrix semantics. No proposed state mapping or implementation proof is imported. -/
 open RouterArray
-namespace ArrayProof
+namespace ArraySpec
 
 abbrev Matrices := Nat → Nat → AccelTask.Mat
 
@@ -66,4 +66,4 @@ def Claim : Prop :=
        (∀ u, t ≤ u → finished X W r c u) ∧ (∀ u, t + 28 ≤ u → result X W r c u)) ∧
     (finished X W r c 888 ∧ ∀ u, 916 ≤ u → result X W r c u)
 
-end ArrayProof
+end ArraySpec

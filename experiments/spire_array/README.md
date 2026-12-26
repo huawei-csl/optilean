@@ -50,9 +50,10 @@ without further resets. They do not cover additional memory stalls, faults or mu
 
 ## Reproduce
 
-This standalone test needs the hierarchy and Lean export APIs in
-[Spire PR #22](https://github.com/huawei-csl/spire-hdl/pull/22). Leave the archived RTLScout and
-Spire dependencies unchanged. Use a separate Python 3.13 environment with Git and Lean 4.36.0
+This standalone test uses the hierarchy and Lean export APIs in
+[Spire 0.6.0](https://github.com/huawei-csl/spire-hdl/commit/cca7de24eb5b8cc149590ff81c02fe5985d7ac13).
+Leave the archived RTLScout and Spire dependencies unchanged.
+Use a separate Python 3.13 environment with Git and Lean 4.36.0
 including `leanexport` and `leanchecker`. The checker runs locally with `sandbox=False`.
 Use trusted sources.
 
@@ -60,7 +61,7 @@ From the repository root, install the tested Spire revision and run the proof an
 The runner uses package imports so Python can still load its standard-library `array` module.
 
 ```bash
-python -m pip install "spire-hdl @ git+https://github.com/huawei-csl/spire-hdl.git@3a15c82d581f9f338999f3612dfc037e01ceaaed"
+python -m pip install "spire-hdl @ git+https://github.com/huawei-csl/spire-hdl.git@cca7de24eb5b8cc149590ff81c02fe5985d7ac13"
 experiments/spire_array/run.sh --rtl
 ```
 

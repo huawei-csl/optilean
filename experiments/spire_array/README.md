@@ -6,7 +6,7 @@ read paths and a one-entry write buffer. All inter-router links are registered. 
 
 ## What Lean proves
 
-[`fullArray`](Correct.lean) proves [`ArrayProof.Claim`](Claim.lean) for one fault-free frame from reset,
+[`fullArray`](Proof.lean) proves [`ArrayProof.Claim`](Claim.lean) for one fault-free frame from reset,
 for every choice of input matrices. Each of the 16 tiles computes its own 8×8 matrix product with
 signed 4-bit operands. Each of its 16 output words packs four signed 11-bit results, lowest column first.
 
@@ -41,7 +41,7 @@ without further resets. They do not cover additional memory stalls, faults or mu
 2. [layout.py](layout.py) maps the published model's state to the 432 parent registers and two
    arrays of child states. [Bridge.lean](Bridge.lean) proves reset, output and one-step agreement.
    This checks the actual wiring, including the write-buffer control and two-bit hop decrement.
-3. [Correct.lean](Correct.lean) lifts this relation to every cycle and applies OptiLean's
+3. [Proof.lean](Proof.lean) lifts this relation to every cycle and applies OptiLean's
    `ArrayInstance.golden_array`. It proves that a finished core accepts no further writes and
    uses that fact to show that the delivered results stay correct indefinitely.
 4. [check.py](check.py) builds the statement separately from the proof, checks the exported theorem,

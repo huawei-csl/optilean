@@ -130,10 +130,6 @@ The [archive guide](results/README.md) describes the original verification polic
 commands execute the bundled sources in a disposable container with networking
 disabled. They assume a trusted copy of this repository.
 
-The [standalone array test](experiments/spire_array/) uses the same OptiLean image.
-On its first run, `make spire-array` fetches Spire 0.6.0 into `build/` and mounts its
-source read-only for this command alone. The archived dependency pins stay unchanged.
-
 ### Spire Design DB
 
 In [Spire's Design DB](https://github.com/huawei-csl/spire-hdl/blob/main/docs/README_design_db.md),

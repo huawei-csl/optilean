@@ -89,6 +89,7 @@ image. The Make variable `IMAGE` selects a different local tag if needed.
 |---|---|
 | `make table` | Recomputes the winners, scores and violation counts from archived evidence |
 | `make array-proofs` | Checks the C3 and C4 composition theorems and their instances with the stored cores |
+| `make spire-array` | Proves the complete C3 array from one Spire design and replays it in Verilator |
 | `make db` | Restores two Spire Design DBs with all 70 archived entries |
 | `make evaluate` | Runs `spire db verify` and `spire db cost` on the six winners under the original policies |
 | `make verify` | Replays the six winners, with strict checking for the three Lean submissions |

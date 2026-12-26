@@ -1,10 +1,10 @@
-"""Cycle test of the Spire mesh against independent signed integer matrix products."""
+"""Cycle test of the Spire array against independent signed integer matrix products."""
 import argparse
 from itertools import product
 import random
 
 from spire import Simulator
-from mesh import Mesh, N
+from .array import ComputeArray, N
 
 
 def words(matrix, bits):
@@ -15,7 +15,7 @@ def words(matrix, bits):
 
 def simulate(seed, rtl):
     rng = random.Random(seed)
-    ir = Mesh().to_ir()
+    ir = ComputeArray().to_ir()
     sim = Simulator(ir)
     samples = []
     sim.reset().deassert_reset()
@@ -52,7 +52,7 @@ def simulate(seed, rtl):
           f"last Y delivery={max(last.values())}, checked through cycle 916")
 
     if rtl:
-        from rtl_test import compare
+        from .rtl_test import compare
         compare(ir, samples)
 
 

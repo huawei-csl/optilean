@@ -20,15 +20,16 @@ def compare(ir, samples):
             top = start
 
     vectors = [bits(inputs, i) + bits(outputs, o) for i, o in samples]
-    Path("build/trace.mem").write_text("\n".join(vectors) + "\n")
+    root = Path(__file__).resolve().parent
+    (root / "build/trace.mem").write_text("\n".join(vectors) + "\n")
     pins = ",\n    ".join([*connect(inputs, "stim", ni), *connect(outputs, "obs", no)])
-    Path("build/Replay.sv").write_text(f"""module Replay;
+    (root / "build/Replay.sv").write_text(f"""module Replay;
   reg clk = 0, rst = 0;
   reg [{ni + no - 1}:0] vectors[0:{len(samples) - 1}];
   reg [{ni - 1}:0] stim;
   reg [{no - 1}:0] expected;
   wire [{no - 1}:0] obs;
-  Mesh dut (.clk(clk), .rst(rst),
+  ComputeArray dut (.clk(clk), .rst(rst),
     {pins});
   initial begin
     $readmemb("build/trace.mem", vectors);
@@ -44,5 +45,6 @@ def compare(ir, samples):
   end
 endmodule
 """)
-    run(["iverilog", "-g2012", "-s", "Replay", "-o", "build/replay.vvp", "build/Mesh.v", "build/Replay.sv"], check=True)
-    run(["vvp", "build/replay.vvp"], check=True)
+    run(["iverilog", "-g2012", "-s", "Replay", "-o", "build/replay.vvp", "build/ComputeArray.v", "build/Replay.sv"],
+        cwd=root, check=True)
+    run(["vvp", "build/replay.vvp"], cwd=root, check=True)

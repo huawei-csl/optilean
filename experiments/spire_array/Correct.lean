@@ -1,7 +1,7 @@
 import Bridge
 
 open RouterArray
-namespace MeshProof
+namespace ArrayProof
 
 abbrev model (X W : Matrices) := RouterArray.run R C X W
 
@@ -100,7 +100,7 @@ theorem array_bound (X W : Matrices) (r c : Fin 4) :
   obtain ⟨t, ht, _, _, sticky, correct⟩ := matmul X W r c
   exact ⟨sticky 888 ht, fun u hu => correct u (by omega)⟩
 
-end MeshProof
+end ArrayProof
 
-theorem fullArray : MeshProof.Claim :=
-  ⟨MeshProof.output_independent, fun X W r c => ⟨MeshProof.matmul X W r c, MeshProof.array_bound X W r c⟩⟩
+theorem fullArray : ArrayProof.Claim :=
+  ⟨ArrayProof.output_independent, fun X W r c => ⟨ArrayProof.matmul X W r c, ArrayProof.array_bound X W r c⟩⟩

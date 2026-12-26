@@ -129,7 +129,7 @@ The [archive guide](results/README.md) describes the original verification polic
 commands execute the bundled sources in a disposable container with networking
 disabled. They assume a trusted copy of this repository.
 
-The separate [Spire array test](experiments/spire_array/) builds the complete C3 mesh in one
+The separate [Spire array test](experiments/spire_array/) builds the complete C3 array in one
 Spire design and proves its completion and output-memory bounds. It uses a newer Spire checkout
 and runs independently of the archived image and `make array-proofs`.
 

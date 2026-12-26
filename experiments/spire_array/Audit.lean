@@ -1,5 +1,5 @@
 import Correct
-#print axioms MeshProof.advance_encode
-#check MeshProof.matmul
-#check MeshProof.array_bound
+#print axioms ArrayProof.advance_encode
+#check ArrayProof.matmul
+#check ArrayProof.array_bound
 #check fullArray

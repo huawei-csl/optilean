@@ -1,6 +1,6 @@
 """Generate repetitive named projections only. Lean checks the register map against the emitted machine."""
 from pathlib import Path
-from mesh import LINKS, STAGE
+from .array import LINKS, STAGE
 
 
 def record(fields):
@@ -12,7 +12,7 @@ def generate():
 import ArrayInstance
 
 open RouterArray
-namespace MeshProof
+namespace ArrayProof
 
 abbrev R := GoldenCircuit.machine
 abbrev C := D63b6b55d79_Circuit.machine
@@ -43,8 +43,8 @@ def encode (w : Model) : RTL.State :=
                     if (ch == "xq" and c == 0) or (ch == "yw" and c == 3) or (ch == "wq" and r == 0):
                         outputs[f"{ch}_{field}_{c if ch == 'wq' else r}"] = regs[key]
             outputs[f"done_{r}_{c}"] = f"(coreOut C w {r} {c}).done"
-    text += record(regs) + "\ndef expected (w : Model) : MeshIO.Outputs :=\n" + record(outputs)
-    Path("build/Layout.lean").write_text(text + "\n\nend MeshProof\n")
+    text += record(regs) + "\ndef expected (w : Model) : ArrayIO.Outputs :=\n" + record(outputs)
+    (Path(__file__).resolve().parent / "build/Layout.lean").write_text(text + "\n\nend ArrayProof\n")
 
 
 if __name__ == "__main__":

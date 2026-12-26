@@ -1,12 +1,12 @@
 import Layout
 
 open SpireSemantics RouterArray RouterGrid
-namespace MeshProof
+namespace ArrayProof
 
 set_option maxHeartbeats 0
 set_option maxRecDepth 100000
 
-theorem output_independent (s : RTL.State) (i : MeshIO.Inputs) :
+theorem output_independent (s : RTL.State) (i : ArrayIO.Inputs) :
     RTL.machine.out s i = ports s := by rfl
 
 theorem observe (w : Model) : ports (encode w) = expected w := by rfl
@@ -93,4 +93,4 @@ theorem advance_encode (X W : Matrices) (w : Model) :
   have h : s = { t with child0 := s.child0, child1 := s.child1 } := by rfl
   exact h.trans (by rw [show s.child0 = t.child0 from routers X W w, show s.child1 = t.child1 from cores X W w])
 
-end MeshProof
+end ArrayProof

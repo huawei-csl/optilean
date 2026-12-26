@@ -1,12 +1,12 @@
 # OptiLean matmul from one Spire array
 
-[`Mesh`](mesh.py) builds a 4×4 array with `GenerateFor`. Each tile has a core, a router, registered
+[`ComputeArray`](array.py) builds a 4×4 array with `GenerateFor`. Each tile has a core, a router, registered
 read paths and a one-entry write buffer. All inter-router links are registered. A single call to
-`Mesh().to_ir()` supplies both the Verilog and the Lean machine used for the proof.
+`ComputeArray().to_ir()` supplies both the Verilog and the Lean machine used for the proof.
 
 ## What Lean proves
 
-[`fullArray`](Correct.lean) proves [`MeshProof.Claim`](Claim.lean) for one fault-free frame from reset,
+[`fullArray`](Correct.lean) proves [`ArrayProof.Claim`](Claim.lean) for one fault-free frame from reset,
 for every choice of input matrices. Each of the 16 tiles computes its own 8×8 matrix product with
 signed 4-bit operands. Each of its 16 output words packs four signed 11-bit results, lowest column first.
 
@@ -24,7 +24,7 @@ in memory at cycle `u + 1`. A consumer of Y must allow time for buffered and in-
 The memories are external. [Claim.lean](Claim.lean) uses the published OptiLean `xmem`, `wmem` and
 `ymem` functions. X reads leave the west edge by row and W reads leave the north edge by column.
 The hop field selects the other tile coordinate. Memory returns the selected word combinationally.
-The mesh registers the response data, valid bit and hop count. Lean checks that the observable outputs
+The array registers the response data, valid bit and hop count. Lean checks that the observable outputs
 are independent of same-cycle memory inputs, so the feedback is well defined.
 
 Valid Y writes leave the east edge of row `r` and go to tile `(r, 3 - hop)`. The proof derives each
@@ -35,7 +35,7 @@ without further resets. They do not cover additional memory stalls, faults or mu
 
 1. [leaves.py](leaves.py) loads the [C1 core](../../results/c1/lean/designs/63b6b55d79/design.py)
    and [C3 router](../../contracts/src/router/router.py) from this repository.
-   [mesh.py](mesh.py) emits `build/Mesh.v`, `build/MeshIO.lean` and `build/MeshRTL.lean`.
+   [array.py](array.py) emits `build/ComputeArray.v`, `build/ArrayIO.lean` and `build/ArrayRTL.lean`.
    The proof compiles `build/Kernel.lean`, which omits the costly automatic `@[ext]` lemmas on
    structures. All machine definitions are unchanged.
 2. [layout.py](layout.py) maps the published model's state to the 432 parent registers and two
@@ -56,21 +56,23 @@ Spire dependencies unchanged. Use a separate Python 3.13 environment with Git an
 including `leanexport` and `leanchecker`. The checker runs locally with `sandbox=False`.
 Use trusted sources.
 
-From this folder, install the tested Spire revision and run the proof and simulations.
+From the repository root, install the tested Spire revision and run the proof and simulations.
+The runner uses package imports so Python can still load its standard-library `array` module.
 
 ```bash
 python -m pip install "spire-hdl @ git+https://github.com/huawei-csl/spire-hdl.git@3a15c82d581f9f338999f3612dfc037e01ceaaed"
-./run.sh --rtl
+experiments/spire_array/run.sh --rtl
 ```
 
 Omit `--rtl` to skip Icarus Verilog (`iverilog` and `vvp`). Use `--seed N` to change the simulation
-inputs. The proof is independent of the seed. The full checker log is in `build/check/report.txt`.
+inputs. The proof is independent of the seed. The full checker log is in
+`experiments/spire_array/build/check/report.txt`.
 
 After the first build, inspect the theorem signatures and test a deliberate wiring error with
 
 ```bash
-lake env lean Audit.lean
-python negative.py
+(cd experiments/spire_array && lake env lean Audit.lean)
+python -m experiments.spire_array.negative
 ```
 
 The negative test swaps two X responses in a separate IR and requires Lean to reject exactly the

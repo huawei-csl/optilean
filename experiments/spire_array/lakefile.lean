@@ -13,7 +13,7 @@ lean_lib Original where
 
 lean_lib Generated where
   srcDir := "build"
-  roots := #[`MeshIO, `Kernel, `Layout]
+  roots := #[`ArrayIO, `Kernel, `Layout]
 
 @[default_target]
 lean_lib Refinement where

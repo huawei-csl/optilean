@@ -1,4 +1,4 @@
-"""Single-frame OptiLean mesh. The three memory edges terminate at the top-level pins."""
+"""Single-frame OptiLean array. The three memory edges terminate at the top-level pins."""
 from pathlib import Path
 
 from spire import ArrayType, Component, IORecord, Input, Output, Register, UInt
@@ -8,7 +8,7 @@ from spire.composite.array import Array
 from spire.expr import Const, mux
 from spire.structured import GenerateFor
 
-from leaves import Core, Router, PROOF
+from .leaves import Core, Router, PROOF
 
 N = 4
 STAGE = dict(rda_req=1, rda_addr=4, rdw_req=1, rdw_addr=4, rda_valid=1, rda_data=16,
@@ -35,7 +35,7 @@ def links(channel, field, width):
     return Array([Array([link(r, c) for c in range(cols)]) for r in range(rows)])
 
 
-class Mesh(Component):
+class ComputeArray(Component):
     def __init__(self):
         ports = {f"{p}_data": Input(ArrayType(UInt(16), N)) for p in ("xr", "wr")}
         for ch in ("xq", "wq", "yw"):
@@ -87,16 +87,16 @@ class Mesh(Component):
 
 
 def export():
-    out = Path("build")
+    out = Path(__file__).resolve().parent / "build"
     out.mkdir(exist_ok=True)
-    ir = Mesh().to_ir()
+    ir = ComputeArray().to_ir()
     assert len(ir._instances) == 32 and len(list(ir.definitions())) == 3
     assert (PROOF / "slot/SpireSemantics.lean").read_bytes() == SEMANTICS_FILE.read_bytes()
-    (out / "Mesh.v").write_text(ir.to_verilog())
-    (out / "MeshIO.lean").write_text(interface_to_lean(ir_ports(ir), module="MeshIO"))
-    source = ir.to_lean(options=LeanExportOptions(namespace="RTL", interface_module="MeshIO"))
+    (out / "ComputeArray.v").write_text(ir.to_verilog())
+    (out / "ArrayIO.lean").write_text(interface_to_lean(ir_ports(ir), module="ArrayIO"))
+    source = ir.to_lean(options=LeanExportOptions(namespace="RTL", interface_module="ArrayIO"))
     assert source.count("Fin 4 → Fin 4 → Child0.State") == 1
-    (out / "MeshRTL.lean").write_text(source)
+    (out / "ArrayRTL.lean").write_text(source)
     # Generating automatic extensionality tactics for a 434-field record is expensive.
     # Omit just that attribute in the proof build. All machine definitions are verbatim.
     (out / "Kernel.lean").write_text(source.replace("@[ext] structure", "structure"))

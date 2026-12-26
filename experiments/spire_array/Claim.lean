@@ -4,11 +4,11 @@ import ArrayCompose
 /- The statement depends on the generated machine and the published memory and
    matrix semantics. No proposed state mapping or implementation proof is imported. -/
 open RouterArray
-namespace MeshProof
+namespace ArrayProof
 
 abbrev Matrices := Nat → Nat → AccelTask.Mat
 
-def readPorts (X W : Matrices) (o : MeshIO.Outputs) : MeshIO.Inputs :=
+def readPorts (X W : Matrices) (o : ArrayIO.Outputs) : ArrayIO.Inputs :=
   { xr_data_0 := xmem X 0 o.xq_hop_0.toNat o.xq_addr_0.toNat,
     wr_data_0 := wmem W o.wq_hop_0.toNat 0 o.wq_addr_0.toNat,
     xr_data_1 := xmem X 1 o.xq_hop_1.toNat o.xq_addr_1.toNat,
@@ -18,14 +18,14 @@ def readPorts (X W : Matrices) (o : MeshIO.Outputs) : MeshIO.Inputs :=
     xr_data_3 := xmem X 3 o.xq_hop_3.toNat o.xq_addr_3.toNat,
     wr_data_3 := wmem W o.wq_hop_3.toNat 3 o.wq_addr_3.toNat }
 
-def yPort (o : MeshIO.Outputs) (r : Fin 4) : RouterGrid.Flit (BitVec 4 × BitVec 44) :=
+def yPort (o : ArrayIO.Outputs) (r : Fin 4) : RouterGrid.Flit (BitVec 4 × BitVec 44) :=
   match r with
   | 0 => ⟨o.yw_valid_0, o.yw_hop_0, o.yw_addr_0, o.yw_data_0⟩
   | 1 => ⟨o.yw_valid_1, o.yw_hop_1, o.yw_addr_1, o.yw_data_1⟩
   | 2 => ⟨o.yw_valid_2, o.yw_hop_2, o.yw_addr_2, o.yw_data_2⟩
   | 3 => ⟨o.yw_valid_3, o.yw_hop_3, o.yw_addr_3, o.yw_data_3⟩
 
-def done (o : MeshIO.Outputs) (r c : Fin 4) : BitVec 1 :=
+def done (o : ArrayIO.Outputs) (r c : Fin 4) : BitVec 1 :=
   match r with
   | 0 => (match c with | 0 => o.done_0_0 | 1 => o.done_0_1 | 2 => o.done_0_2 | 3 => o.done_0_3)
   | 1 => (match c with | 0 => o.done_1_0 | 1 => o.done_1_1 | 2 => o.done_1_2 | 3 => o.done_1_3)
@@ -34,7 +34,7 @@ def done (o : MeshIO.Outputs) (r c : Fin 4) : BitVec 1 :=
 
 -- Read requests and Y writes come entirely from registered outputs. Feedback
 -- through the external memory is acyclic. The zero argument is immaterial.
-def ports (s : RTL.State) : MeshIO.Outputs :=
+def ports (s : RTL.State) : ArrayIO.Outputs :=
   RTL.machine.out s ⟨0,0,0,0,0,0,0,0⟩
 
 def advance (X W : Matrices) (s : RTL.State) : RTL.State := RTL.machine.next s (readPorts X W (ports s))
@@ -60,10 +60,10 @@ def result (X W : Matrices) (r c : Fin 4) (t : Nat) : Prop :=
 
 /-- Bounds are measured from the initial state, before the first rising edge. -/
 def Claim : Prop :=
-  (∀ (s : RTL.State) (i : MeshIO.Inputs), RTL.machine.out s i = ports s) ∧
+  (∀ (s : RTL.State) (i : ArrayIO.Inputs), RTL.machine.out s i = ports s) ∧
   ∀ (X W : Matrices) (r c : Fin 4),
     (∃ t, t ≤ 888 ∧ finished X W r c t ∧ (∀ u, u < t → ¬ finished X W r c u) ∧
        (∀ u, t ≤ u → finished X W r c u) ∧ (∀ u, t + 28 ≤ u → result X W r c u)) ∧
     (finished X W r c 888 ∧ ∀ u, 916 ≤ u → result X W r c u)
 
-end MeshProof
+end ArrayProof

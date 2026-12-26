@@ -1,5 +1,6 @@
 IMAGE ?= rtlscout:optilean
 PREBUILT := ghcr.io/huawei-csl/rtlscout:optilean-v1
+ARRAY_SPIRE := cca7de24eb5b8cc149590ff81c02fe5985d7ac13
 PYTHON ?= python3
 JOBS ?= 1
 DESIGN ?= best
@@ -19,13 +20,14 @@ REPLAY = $(SELECT) --design $(DESIGN) --jobs $(JOBS)
 PREPARE = $(PYTHON) -m experiments.optimize --image "$(IMAGE)" $(SELECT)
 
 .PHONY: help pull image contracts check-contracts check table array-proofs db evaluate verify measure \
-	counterexample counterexamples simulator freeze optimize
+	counterexample counterexamples simulator freeze optimize spire-array
 help:
 	@echo 'make pull               Download the prebuilt OptiLean image'
 	@echo 'make image              Build the image from the pinned sources'
 	@echo 'make check              Check the archive and generators, reproduce Table IV'
 	@echo 'make simulator          Generate the standalone browser simulator in build/simulator/'
 	@echo 'make array-proofs       Check the C3 and C4 array theorems'
+	@echo 'make spire-array        Prove the complete Spire array and replay it in Verilator'
 	@echo 'make db                 Restore the six archived slots into build/db/'
 	@echo 'make evaluate           Run spire db verify and cost on the six winners'
 	@echo 'make verify             Replay the six winners'
@@ -65,6 +67,19 @@ check: check-contracts table
 
 array-proofs:
 	$(RUN) experiments.array_proofs --jobs $(JOBS)
+
+# Only this experiment needs the newer Spire source.
+build/spire-$(ARRAY_SPIRE)/.ready:
+	git init -q $(@D)
+	git -C $(@D) fetch --depth=1 https://github.com/huawei-csl/spire-hdl.git $(ARRAY_SPIRE)
+	git -C $(@D) checkout -q --detach $(ARRAY_SPIRE)
+	@touch $@
+
+spire-array: build/spire-$(ARRAY_SPIRE)/.ready
+	@mkdir -p build/spire-array
+	@cd experiments/spire_array && cp *.py *.lean lean-toolchain run.sh ../../build/spire-array/
+	$(READ) -v "$(CURDIR)/build/spire-$(ARRAY_SPIRE)/src:/spire:ro" -e PYTHONPATH=/spire \
+		-v "$(CURDIR)/build/spire-array:/work/experiments/spire_array:rw" $(IMAGE) experiments/spire_array/run.sh --rtl
 
 db:
 	@mkdir -p build/db

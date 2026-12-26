@@ -89,6 +89,7 @@ image. The Make variable `IMAGE` selects a different local tag if needed.
 |---|---|
 | `make table` | Recomputes the winners, scores and violation counts from archived evidence |
 | `make array-proofs` | Checks the C3 and C4 composition theorems and their instances with the stored cores |
+| `make spire-array` | Proves the complete C3 array from one Spire design and replays it in Verilator |
 | `make db` | Restores two Spire Design DBs with all 70 archived entries |
 | `make evaluate` | Runs `spire db verify` and `spire db cost` on the six winners under the original policies |
 | `make verify` | Replays the six winners, with strict checking for the three Lean submissions |
@@ -129,9 +130,9 @@ The [archive guide](results/README.md) describes the original verification polic
 commands execute the bundled sources in a disposable container with networking
 disabled. They assume a trusted copy of this repository.
 
-The separate [Spire array test](experiments/spire_array/) builds the complete C3 array in one
-Spire design and proves its completion and output-memory bounds. It uses Spire 0.6.0 in a
-separate environment and runs independently of the archived image and `make array-proofs`.
+The [standalone array test](experiments/spire_array/) uses the same OptiLean image.
+On its first run, `make spire-array` fetches Spire 0.6.0 into `build/` and mounts its
+source read-only for this command alone. The archived dependency pins stay unchanged.
 
 ### Spire Design DB
 

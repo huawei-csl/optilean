@@ -58,7 +58,7 @@ def simulate(seed, rtl):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rtl", action="store_true", help="also run Icarus Verilog")
+    parser.add_argument("--rtl", action="store_true", help="also replay the trace in Verilator")
     parser.add_argument("--seed", type=int, default=2026)
     args = parser.parse_args()
     simulate(args.seed, args.rtl)

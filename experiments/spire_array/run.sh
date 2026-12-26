@@ -8,3 +8,4 @@ python -m experiments.spire_array.array
 python -m experiments.spire_array.layout
 python -m experiments.spire_array.check
 python -u -m experiments.spire_array.simulate "$@"
+python -m experiments.spire_array.negative

@@ -45,6 +45,7 @@ def compare(ir, samples):
   end
 endmodule
 """)
-    run(["iverilog", "-g2012", "-s", "Replay", "-o", "build/replay.vvp", "build/ComputeArray.v", "build/Replay.sv"],
-        cwd=root, check=True)
-    run(["vvp", "build/replay.vvp"], cwd=root, check=True)
+    # Spire compares multi-bit signals with narrow constants such as 1'd0.
+    run(["verilator", "--binary", "--timing", "-Wno-WIDTHEXPAND", "--top-module", "Replay",
+         "--Mdir", "build/obj_dir", "build/ComputeArray.v", "build/Replay.sv"], cwd=root, check=True)
+    run(["build/obj_dir/VReplay"], cwd=root, check=True)

@@ -50,31 +50,35 @@ without further resets. They do not cover additional memory stalls, faults or mu
 
 ## Reproduce
 
-This standalone test uses the hierarchy and Lean export APIs in
-[Spire 0.6.0](https://github.com/huawei-csl/spire-hdl/commit/cca7de24eb5b8cc149590ff81c02fe5985d7ac13).
-Leave the archived RTLScout and Spire dependencies unchanged.
-Use a separate Python 3.13 environment with Git and Lean 4.36.0
-including `leanexport` and `leanchecker`. The checker runs locally with `sandbox=False`.
-Use trusted sources.
+With the [OptiLean image](../../README.md#docker-image) available, run this from the repository root.
 
-From the repository root, install the tested Spire revision and run the proof and simulations.
-The runner uses package imports so Python can still load its standard-library `array` module.
+```sh
+make spire-array
+```
+
+If you need the image, run `make pull` once. The first array run uses Git to fetch
+[Spire 0.6.0](https://github.com/huawei-csl/spire-hdl/commit/cca7de24eb5b8cc149590ff81c02fe5985d7ac13)
+into `build/`. Only this command mounts that source read-only and adds it to the container's
+`PYTHONPATH`. Your Python environment, Docker image and archived submodules stay unchanged.
+
+The container runs offline. It checks the Lean proof, compares Python and Verilator simulations
+and confirms that Lean rejects a deliberate wiring error. The checker log is in
+`build/spire-array/build/check/report.txt` and the generated Verilog is in
+`build/spire-array/build/ComputeArray.v`.
+
+### Optional local run
+
+Use a separate Python 3.13 environment with Git, Lean 4.36.0 (including `leanexport` and
+`leanchecker`) and Verilator 5.040. The local checker runs with `sandbox=False`, so use trusted sources.
 
 ```bash
 python -m pip install "spire-hdl @ git+https://github.com/huawei-csl/spire-hdl.git@cca7de24eb5b8cc149590ff81c02fe5985d7ac13"
 experiments/spire_array/run.sh --rtl
-```
-
-Omit `--rtl` to skip Icarus Verilog (`iverilog` and `vvp`). Use `--seed N` to change the simulation
-inputs. The proof is independent of the seed. The full checker log is in
-`experiments/spire_array/build/check/report.txt`.
-
-After the first build, inspect the theorem signatures and test a deliberate wiring error with
-
-```bash
 (cd experiments/spire_array && lake env lean Audit.lean)
-python -m experiments.spire_array.negative
 ```
+
+Omit `--rtl` to skip Verilator. Use `--seed N` to change the simulation inputs.
+The proof is independent of the seed. Local outputs go to `experiments/spire_array/build/`.
 
 The negative test swaps two X responses in a separate IR and requires Lean to reject exactly the
 parent-register equality in `advance_encode`. It leaves the original generated machine intact.
@@ -83,5 +87,5 @@ parent-register equality in `advance_encode`. It leaves the original generated m
 
 The checker accepted `fullArray`, rechecked 254 certificates, reported three standard axioms and
 passed kernel replay. With seed 2026 the last tile asserted `done` at cycle 554 and the last Y write
-reached memory at cycle 561. The independent Python multiplication matched all 256 words. Icarus
+reached memory at cycle 561. The independent Python multiplication matched all 256 words. Verilator
 matched all 56 output ports on every cycle from 0 through 916. The swapped-response test also passed.

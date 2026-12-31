@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/optilean_logo.png" alt="OptiLean. Smaller by design. Correct by proof." width="640">
+  <img src="assets/optilean_logo.png" alt="OptiLean. Smaller by design. Correct by proof." width="600">
 </p>
 
 Code and selected experiments for the paper
@@ -9,11 +9,39 @@ Code and selected experiments for the paper
 > Felix Arnold, Giulio Girelli, Ryan Amaudruz, Renzo Andri, Lukas Cavigelli<br>
 > Huawei Switzerland
 
+**OptiLean lets AI agents optimize hardware while a trusted Lean proof gate
+enforces fixed functional and timing specifications.** Hierarchical contracts
+let those guarantees scale from individual cores to an entire compute array.
+
+<p align="center">
+  <a href="https://huawei-csl.github.io/optilean/"><strong>Try the live simulator ↗</strong></a>
+  · <a href="https://arxiv.org/abs/2612.16515">Read the paper</a>
+  · <a href="#reproducing-the-single-run-optimization-results">Reproduce the results</a>
+</p>
+
 ## Browser simulator
 
+<p align="center">
+  <a href="https://huawei-csl.github.io/optilean/">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/array-replay.png">
+      <img src="assets/array-replay.gif" alt="OptiLean 4 by 4 compute array. Real read and write traffic, 16 completed cores, and 256 correct output words. The proved router service bound is 10 cycles and the core completion bound is 494 cycles." width="100%">
+    </picture>
+  </a>
+</p>
+
 The [OptiLean Array Simulator](https://huawei-csl.github.io/optilean/) models the
-4 × 4 compute array from the paper. For each combination of core and router,
-it shows the measured completion time alongside any applicable bounds proved in Lean.
+4 × 4 compute array from the paper. Change the core, router and memory service
+and see how measured completion time and applicable Lean proof bounds change.
+It runs in your browser, with no installation required.
+
+The animation replays the default simulator configuration (seed 1): all 16 cores
+finish by cycle **485**, the last word is stored at cycle **492**, and all 256
+packed output words are correct. These measured values are distinct from the
+proved **494-cycle core-completion bound**, conditional on the router's proven
+10-cycle service contract for the fixed-latency ports.
+
+[Static image](assets/array-replay.png) · [Open interactive simulator ↗](https://huawei-csl.github.io/optilean/)
 
 The simulator runs entirely in the browser. `make simulator` uses the local
 [Docker image](#docker-image) to generate the standalone page
@@ -42,6 +70,29 @@ and measurements.
 To scale verification, OptiLean extends a Python-based RTL language with functional combinators for structured proofs
 and introduces hierarchical contract composition. In a compute-array case study, area and completion time improve
 while functionality and a bound on the worst-case completion time are formally verified.
+
+### From local contracts to an array guarantee
+
+<p align="center">
+  <a href="https://huawei-csl.github.io/optilean/">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/routing-replay.png">
+      <img src="assets/routing-replay.gif" alt="A real X memory read request from tile T15 travels west through four routers, then the word returns east. The router service contract proves service within 10 cycles." width="100%">
+    </picture>
+  </a>
+</p>
+
+A router proves a service bound; a core proves its functional and completion
+guarantees under that service assumption. The two contracts compose, so the
+array does not need one monolithic proof. The trace above isolates the first X
+read from tile T15 in the same default configuration; other traffic is omitted.
+
+[Static image](assets/routing-replay.png) · [Router contract](contracts/c3_router/description.md) · [Array proofs](experiments/array_proofs/)
+
+Both animations are generated from the checked-in, netlist-derived browser
+simulator, not from a hand-scripted traffic sequence. See
+[trace export](experiments/simulator/readme_trace.js) and
+[rendering script](experiments/simulator/render_readme.py) to regenerate them.
 
 ## Reproducing the single-run optimization results
 

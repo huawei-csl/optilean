@@ -43,6 +43,10 @@ proved **494-cycle core-completion bound**, conditional on the router's proven
 
 [Static image](assets/array-replay.png) · [Open interactive simulator ↗](https://huawei-csl.github.io/optilean/)
 
+The animation is generated from the checked-in, netlist-derived browser
+simulator. See [trace export](experiments/simulator/readme_trace.js) and
+[rendering script](experiments/simulator/render_readme.py) to regenerate it.
+
 The simulator runs entirely in the browser. `make simulator` uses the local
 [Docker image](#docker-image) to generate the standalone page
 `build/simulator/index.html` from the designs' netlists.
@@ -70,29 +74,6 @@ and measurements.
 To scale verification, OptiLean extends a Python-based RTL language with functional combinators for structured proofs
 and introduces hierarchical contract composition. In a compute-array case study, area and completion time improve
 while functionality and a bound on the worst-case completion time are formally verified.
-
-### From local contracts to an array guarantee
-
-<p align="center">
-  <a href="https://huawei-csl.github.io/optilean/">
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="assets/routing-replay.png">
-      <img src="assets/routing-replay.gif" alt="A real X memory read request from tile T15 travels west through four routers, then the word returns east. The router service contract proves service within 10 cycles." width="100%">
-    </picture>
-  </a>
-</p>
-
-A router proves a service bound; a core proves its functional and completion
-guarantees under that service assumption. The two contracts compose, so the
-array does not need one monolithic proof. The trace above isolates the first X
-read from tile T15 in the same default configuration; other traffic is omitted.
-
-[Static image](assets/routing-replay.png) · [Router contract](contracts/c3_router/description.md) · [Array proofs](experiments/array_proofs/)
-
-Both animations are generated from the checked-in, netlist-derived browser
-simulator, not from a hand-scripted traffic sequence. See
-[trace export](experiments/simulator/readme_trace.js) and
-[rendering script](experiments/simulator/render_readme.py) to regenerate them.
 
 ## Reproducing the single-run optimization results
 
